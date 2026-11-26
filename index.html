@@ -2039,8 +2039,9 @@ const PZUI={reveal:false,flag:false};
 const PZSEEN={},PZIDS=new Set();
 
 /* Carriage 14: the vine floor. Face-down tiles; turn one over, then rotate it. Grow a vine from the back door to the front door.
-   The true route winds, false trails fork off it and end in blood roots (red dead ends), and every layout is checked so only one route exists. */
-const VW=5,VH=10,VSH={I:5,L:3,T:7,X:15,D:1,B:1},VBLOOD=7,VBMAX=18;
+   The true route winds, crossroads and junctions on it send false trails off into blood roots (red dead ends),
+   and every layout is checked so only one route exists. */
+const VW=5,VH=10,VSH={I:5,L:3,T:7,X:15,D:1,B:1},VBLOOD=9,VBMAX=24,VFORKS=7,VXMIN=4;
 const vrot=(m,r)=>{for(let i=0;i<(r&3);i++)m=((m<<1)|(m>>3))&15;return m};
 const VDIR=[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]];
 const vopp=b=>b===1?4:b===4?1:b===2?8:2;
@@ -2103,28 +2104,34 @@ function newVine(){
     const dirTo=(a,b)=>{const[ax,ay]=vxy(a),[bx,by]=vxy(b);return by<ay?1:bx>ax?2:by>ay?4:8};
     const need=path.map((ix,i)=>(i===0?4:dirTo(ix,path[i-1]))|(i===path.length-1?1:dirTo(ix,path[i+1])));
     // Fillers lean towards corners and junctions, with few straights
-    const tiles=Array.from({length:VW*VH},()=>({s:rpick(["L","L","L","L","T","T","T","X","I"]),r:rint(4),up:false}));
+    const tiles=Array.from({length:VW*VH},()=>({s:rpick(["L","L","L","T","T","X","X","I"]),r:rint(4),up:false}));
     path.forEach((ix,i)=>{const s=need[i]===5||need[i]===10?"I":"L";tiles[ix]={s,r:rint(4),up:false,sr:[0,1,2,3].find(r=>vrot(VSH[s],r)===need[i])}});
-    // False trails: junctions on the route that lead off into blood roots
-    const trail=new Set();let forks=0;
-    for(const i of shuffle(path.map((_,k)=>k).slice(1,-1))){
-      if(forks>=5)break;
-      const ix=path[i],[x,y]=vxy(ix),free=[1,2,4,8].filter(d=>!(need[i]&d)).filter(d=>{const[dx,dy]=vstep[d];const j=(y+dy)*VW+x+dx;return vin(x+dx,y+dy)&&!onPath.has(j)&&!trail.has(j)});
-      if(!free.length)continue;
-      const d0=rpick(free),cells=[];let cx=x+vstep[d0][0],cy=y+vstep[d0][1],from=vopp(d0),len=1+rint(4),okT=true;
+    // False trails: junctions and crossroads on the route that lead off into blood roots
+    const trail=new Set();let forks=0,xs=0;
+    const grow=(x,y,d0)=>{
+      const cells=[];let cx=x+vstep[d0][0],cy=y+vstep[d0][1],from=vopp(d0);const len=1+rint(4);
+      if(!vin(cx,cy)||onPath.has(cy*VW+cx)||trail.has(cy*VW+cx))return null;
       for(let k=0;k<len;k++){
         const j=cy*VW+cx;cells.push([j,from]);
         if(k===len-1)break;
         const nexts=[1,2,4,8].filter(d=>d!==from).filter(d=>{const[dx,dy]=vstep[d],nx=cx+dx,ny=cy+dy,jj=ny*VW+nx;
           return vin(nx,ny)&&!onPath.has(jj)&&!trail.has(jj)&&!cells.some(c=>c[0]===jj)&&!VDIR.some(([ax,ay])=>{const q=(ny+ay)*VW+nx+ax;return vin(nx+ax,ny+ay)&&q!==j&&onPath.has(q)})});
         if(!nexts.length)break;
-        const d=Math.random()<.7&&nexts.some(n=>n!==vopp(from))?rpick(nexts.filter(n=>n!==vopp(from))):rpick(nexts);
+        const turn=nexts.filter(n=>n!==vopp(from)),d=Math.random()<.7&&turn.length?rpick(turn):rpick(nexts);
         cells[cells.length-1].push(d);cx+=vstep[d][0];cy+=vstep[d][1];from=vopp(d);
       }
-      if(!okT)continue;
-      const full=need[i]|d0;tiles[ix]={s:"T",r:rint(4),up:false,sr:[0,1,2,3].find(r=>vrot(7,r)===full)};
-      cells.forEach(([j,f,o],k)=>{trail.add(j);
-        tiles[j]=k===cells.length-1?{s:"B",r:rint(4),up:false}:{s:o===vopp(f)?"I":"L",r:rint(4),up:false}});
+      cells.forEach(([jj,f,o],k)=>{trail.add(jj);tiles[jj]=k===cells.length-1?{s:"B",r:rint(4),up:false}:{s:o===vopp(f)?"I":"L",r:rint(4),up:false}});
+      return cells;
+    };
+    for(const i of shuffle(path.map((_,k)=>k).slice(1,-1))){
+      if(forks>=VFORKS)break;
+      const ix=path[i],[x,y]=vxy(ix),free=shuffle([1,2,4,8].filter(d=>!(need[i]&d)));
+      // About half the forks are crossroads with a false trail on each side
+      const wantX=xs<VXMIN||Math.random()<.5,made=[];
+      for(const d of free){if(made.length>=(wantX?2:1))break;if(grow(x,y,d))made.push(d)}
+      if(!made.length)continue;
+      if(made.length===2){tiles[ix]={s:"X",r:rint(4),up:false,sr:0};xs++}
+      else{const full=need[i]|made[0];tiles[ix]={s:"T",r:rint(4),up:false,sr:[0,1,2,3].find(r=>vrot(7,r)===full)}}
       forks++;
     }
     // Extra blood roots scattered among the rest
@@ -2138,7 +2145,7 @@ function newVine(){
       // Break that other route: swap the tile for one that can't make that move, or a blood root if that keeps failing
       tiles[i]=(k>120||Math.random()<.25)&&blood<VBMAX?{s:"B",r:rint(4),up:false}:{s:out===vopp(from)?"L":"I",r:rint(4),up:false};
     }
-    if(res==="unique")return {W:VW,H:VH,ec,xc,tiles,path,solved:false};
+    if(res==="unique"&&tiles.filter(q=>q.s==="X").length>=VXMIN)return {W:VW,H:VH,ec,xc,tiles,path,solved:false};
   }
   return null;
 }
@@ -2235,7 +2242,7 @@ const recipe=t=>t.map((n,k)=>n?`${n} ${SLNAME["ryb"[k]]}`:"").filter(Boolean).jo
 
 const PUZZLES={
   vine:{name:"Carriage 14 · Vine floor",sub:"Earth carriage",icon:"🌿",make:newVine,act:actVine,pub:pubVine,
-    how:"Tap a glowing tile to turn it over, then tap it again to rotate it. Grow one vine from the back door to the front door. You can only turn over tiles next to ones you've already turned. Red blood roots are dead ends, some false trails lead to them, and there's only one way through."},
+    how:"Tap a glowing tile to turn it over, then tap it again to rotate it. Grow one vine from the back door to the front door. You can only turn over tiles next to ones you've already turned. Crossroads and junctions branch off into false trails, red blood roots are dead ends, and there's only one way through."},
   lava:{name:"Carriage 12 · Lava floor",sub:"Fire carriage",icon:"🔥",make:newLava,act:actLava,pub:pubLava,
     how:"Tap a stone next to safe ground to step on it. Each number shows how many lava tiles touch that stone. Switch on 🚩 Mark to flag tiles you think are lava. Reach the front door."},
   slime:{name:"Carriage 10 · Slime door",sub:"Weeping walls",icon:"🧪",make:newSlime,act:actSlime,pub:pubSlime,
