@@ -505,6 +505,11 @@ body.in-combat{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .vsvg.lit .vs{stroke:var(--vine-lit)} .vsvg.lit .vl{fill:#c6f27a} .vsvg.lit .vk{fill:#7cc743}
 .vgrid.solved .vsvg.lit .vs{stroke:var(--vine-gold)} .vgrid.solved .vt.on{box-shadow:0 0 14px rgba(232,228,122,.55)}
 .vsvg.ghost{opacity:.35} .vsvg.ghost .vs{stroke:var(--vine-gold)}
+.vt.up.blood{background:radial-gradient(circle at 50% 50%,#4a1418,#1f0a0c 75%);border-color:#7a1c24;box-shadow:inset 0 0 10px rgba(196,37,26,.45)}
+.vsvg .bs{stroke:#9e1b2c;stroke-width:13;stroke-linecap:round;fill:none}
+.vsvg .bthorn{stroke:#e0b0a0;stroke-width:3;stroke-linecap:round}
+.vsvg .broot{stroke:#6e1220;stroke-width:4;stroke-linecap:round;fill:none}
+.vsvg .bbulb{fill:#c4251a;filter:drop-shadow(0 0 4px #ff3b2a)} .vsvg .bshine{fill:#ff9a8a;opacity:.8}
 /* Lava floor */
 .lgrid{display:grid;gap:4px;padding:6px;border-radius:12px;background:#120b0b;border:2px solid #5a2216}
 .lt{aspect-ratio:1;border-radius:7px;display:grid;place-items:center;padding:0;min-width:0;font-family:var(--f-num);font-size:1.15rem}
@@ -2033,27 +2038,62 @@ function pzOf(c){if(!c.puzzle||typeof c.puzzle!=="object")c.puzzle={active:false
 const PZUI={reveal:false,flag:false};
 const PZSEEN={},PZIDS=new Set();
 
-/* Carriage 14: the vine floor. Face-down tiles; turn one over, then rotate it. Grow a vine from the back door to the front door. */
-const VW=5,VH=10,VSH={I:5,L:3,T:7,X:15,D:1};
+/* Carriage 14: the vine floor. Face-down tiles; turn one over, then rotate it. Grow a vine from the back door to the front door.
+   Blood roots are red dead ends that never form part of the route, and every layout is checked so only one route exists. */
+const VW=5,VH=10,VSH={I:5,L:3,T:7,X:15,D:1,B:1},VBLOOD=6;
 const vrot=(m,r)=>{for(let i=0;i<(r&3);i++)m=((m<<1)|(m>>3))&15;return m};
 const VDIR=[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]];
 const vopp=b=>b===1?4:b===4?1:b===2?8:2;
+const vstep={1:[0,-1],2:[1,0],4:[0,1],8:[-1,0]};
+function vinePass(s,from,out){if(out===from)return false;if(s==="I")return out===vopp(from);if(s==="L")return out!==vopp(from);return s==="T"||s==="X"}
+/* Looks for any route from the back door to the front door other than the planned one. Returns "unique", a different route, or null if the search ran too long. */
+function vineAlt(t,ec,xc,pathKey){
+  let budget=200000,alt=null;const seen=new Set(),seq=[];
+  const go=(i,from)=>{
+    if(alt||--budget<0)return;
+    seen.add(i);const x=i%VW,y=(i/VW)|0;
+    for(const out of [1,2,4,8]){
+      if(alt||budget<0)break;
+      if(!vinePass(t[i].s,from,out))continue;
+      seq.push([i,from,out]);
+      if(i===xc&&out===1){if(seq.map(q=>q[0]).join(",")!==pathKey)alt=seq.slice()}
+      else{const[dx,dy]=vstep[out],nx=x+dx,ny=y+dy,j=ny*VW+nx;if(nx>=0&&ny>=0&&nx<VW&&ny<VH&&!seen.has(j))go(j,vopp(out))}
+      seq.pop();
+    }
+    seen.delete(i);
+  };
+  go((VH-1)*VW+ec,4);
+  return alt||(budget<0?null:"unique");
+}
 function newVine(){
-  const ec=rint(VW),xc=rint(VW),path=[];let x=ec;
-  for(let y=VH-1;y>=0;y--){
-    const t=y===0?xc:(Math.random()<.3?x:rint(VW)),st=t>x?1:-1;
-    path.push(y*VW+x);while(x!==t){x+=st;path.push(y*VW+x)}
+  for(let tries=0;tries<80;tries++){
+    const ec=rint(VW),xc=rint(VW),path=[];let x=ec;
+    for(let y=VH-1;y>=0;y--){
+      const t=y===0?xc:(Math.random()<.3?x:rint(VW)),st=t>x?1:-1;
+      path.push(y*VW+x);while(x!==t){x+=st;path.push(y*VW+x)}
+    }
+    const onPath=new Set(path),tiles=Array.from({length:VW*VH},()=>({s:rpick(["I","I","I","I","L","L","L","L","T"]),r:rint(4),up:false}));
+    const dirTo=(a,b)=>{const ax=a%VW,ay=(a/VW)|0,bx=b%VW,by=(b/VW)|0;return by<ay?1:bx>ax?2:by>ay?4:8};
+    path.forEach((ix,i)=>{
+      const need=(i===0?4:dirTo(ix,path[i-1]))|(i===path.length-1?1:dirTo(ix,path[i+1]));
+      let s=need===5||need===10?"I":"L";
+      if(s==="L"&&Math.random()<.15)s="T";
+      const ok=[0,1,2,3].filter(r=>(vrot(VSH[s],r)&need)===need);
+      tiles[ix]={s,r:rint(4),up:false,sr:rpick(ok)};
+    });
+    shuffle([...Array(VW*VH).keys()].filter(i=>!onPath.has(i))).slice(0,VBLOOD).forEach(i=>{tiles[i]={s:"B",r:rint(4),up:false}});
+    const key=path.join(",");let res=null;
+    for(let k=0;k<60;k++){
+      res=vineAlt(tiles,ec,xc,key);
+      if(res==="unique"||res===null)break;
+      const off=res.filter(q=>!onPath.has(q[0]));if(!off.length){res=null;break}
+      const[i,from,out]=rpick(off),blood=tiles.filter(q=>q.s==="B").length;
+      // Change the tile so it can't make that turn (or go straight); if that keeps failing, make it a blood root
+      tiles[i]=k>40&&blood<VBLOOD+3?{s:"B",r:rint(4),up:false}:{s:out===vopp(from)?"L":"I",r:rint(4),up:false};
+    }
+    if(res==="unique")return {W:VW,H:VH,ec,xc,tiles,path,solved:false};
   }
-  const tiles=Array.from({length:VW*VH},()=>{const s=rpick(["I","I","I","L","L","L","L","T","T","D","X"]);return {s,r:rint(4),up:false}});
-  const dirTo=(a,b)=>{const ax=a%VW,ay=(a/VW)|0,bx=b%VW,by=(b/VW)|0;return by<ay?1:bx>ax?2:by>ay?4:8};
-  path.forEach((ix,i)=>{
-    const need=(i===0?4:dirTo(ix,path[i-1]))|(i===path.length-1?1:dirTo(ix,path[i+1]));
-    let s=need===5||need===10?"I":"L";
-    if(s==="L"&&Math.random()<.2)s="T";
-    const ok=[0,1,2,3].filter(r=>(vrot(VSH[s],r)&need)===need);
-    tiles[ix]={s,r:rint(4),up:false,sr:rpick(ok)};
-  });
-  return {W:VW,H:VH,ec,xc,tiles,path,solved:false};
+  return null;
 }
 function vineLinks(b){
   const start=(b.H-1)*b.W+b.ec,on=new Set(),t=b.tiles,m=i=>vrot(VSH[t[i].s],t[i].r);
@@ -2148,7 +2188,7 @@ const recipe=t=>t.map((n,k)=>n?`${n} ${SLNAME["ryb"[k]]}`:"").filter(Boolean).jo
 
 const PUZZLES={
   vine:{name:"Carriage 14 · Vine floor",sub:"Earth carriage",icon:"🌿",make:newVine,act:actVine,pub:pubVine,
-    how:"Tap a glowing tile to turn it over, then tap it again to rotate it. Grow one vine from the back door to the front door. You can only turn over tiles next to ones you've already turned."},
+    how:"Tap a glowing tile to turn it over, then tap it again to rotate it. Grow one vine from the back door to the front door. You can only turn over tiles next to ones you've already turned. Red blood roots are dead ends, and there's only one way through."},
   lava:{name:"Carriage 12 · Lava floor",sub:"Fire carriage",icon:"🔥",make:newLava,act:actLava,pub:pubLava,
     how:"Tap a stone next to safe ground to step on it. Each number shows how many lava tiles touch that stone. Switch on 🚩 Mark to flag tiles you think are lava. Reach the front door."},
   slime:{name:"Carriage 10 · Slime door",sub:"Weeping walls",icon:"🧪",make:newSlime,act:actSlime,pub:pubSlime,
@@ -2204,7 +2244,11 @@ function vineSVG(s,r,cls){
   let g="";
   [1,2,4,8].forEach((bit,k)=>{if(m&bit){g+=`<line x1="50" y1="50" x2="${arm[k][0]}" y2="${arm[k][1]}" class="vs"/>`;
     g+=`<ellipse cx="${leaf[k][0]}" cy="${leaf[k][1]}" rx="9" ry="4.5" class="vl" transform="rotate(${leaf[k][2]} ${leaf[k][0]} ${leaf[k][1]})"/>`}});
-  g+=s==="D"?`<circle cx="50" cy="50" r="11" class="vbud"/><path d="M50 39 L46 30 M50 39 L54 30" class="vthorn"/>`:`<circle cx="50" cy="50" r="9" class="vk"/>`;
+  if(s==="B"){
+    g="";[1,2,4,8].forEach((bit,k)=>{if(m&bit){const[ex,ey]=arm[k],mx=(50+ex)/2,my=(50+ey)/2,px=(ey-50)/50*9,py=(50-ex)/50*9;
+      g+=`<path d="M50 50 Q${mx+px} ${my+py} ${ex} ${ey}" class="bs"/><path d="M${mx} ${my} l${px} ${py} M${(50+mx)/2} ${(50+my)/2} l${-px} ${-py}" class="bthorn"/>`}});
+    g+=`<path d="M50 50 q-14 6 -22 18 M50 50 q12 8 16 22 M50 50 q-4 -12 -14 -16" class="broot"/><circle cx="50" cy="50" r="12" class="bbulb"/><circle cx="46" cy="46" r="3.5" class="bshine"/>`;
+  }else g+=s==="D"?`<circle cx="50" cy="50" r="11" class="vbud"/><path d="M50 39 L46 30 M50 39 L54 30" class="vthorn"/>`:`<circle cx="50" cy="50" r="9" class="vk"/>`;
   return `<svg viewBox="0 0 100 100" class="vsvg ${cls||""}" aria-hidden="true">${g}</svg>`;
 }
 function doorRow(W,col,label,cls){return `<div class="pz-door ${cls}" style="grid-template-columns:repeat(${W},1fr)">${Array.from({length:W},(_,x)=>`<span>${x===col?label:""}</span>`).join("")}</div>`}
@@ -2212,7 +2256,7 @@ function vineHTML(p,full){
   const on=new Set(p.on||[]),up=i=>!!p.t[i],show=full&&PZUI.reveal,path=show?new Set(full.path):null;
   let h=doorRow(p.W,p.xc,"🚪 Front door","top")+`<div class="vgrid${p.solved?" solved":""}" style="grid-template-columns:repeat(${p.W},1fr)">`;
   p.t.forEach((t,i)=>{
-    if(t){h+=`<button class="vt up${on.has(i)?" on":""}${path&&path.has(i)?" sol":""}" data-act="pzTap" data-i="${i}" aria-label="Rotate tile">${vineSVG(t[0],t[1],on.has(i)?"lit":"")}</button>`;return}
+    if(t){h+=`<button class="vt up${t[0]==="B"?" blood":""}${on.has(i)?" on":""}${path&&path.has(i)?" sol":""}" data-act="pzTap" data-i="${i}" aria-label="Rotate tile">${vineSVG(t[0],t[1],on.has(i)?"lit":"")}</button>`;return}
     const can=!p.solved&&vineCan(p.W,p.H,p.ec,up,i);
     const ghost=path&&path.has(i)?vineSVG(full.tiles[i].s,full.tiles[i].sr,"ghost"):"";
     h+=`<button class="vt down${can?" can":""}${path&&path.has(i)?" sol":""}" data-act="pzTap" data-i="${i}" aria-label="${can?"Turn over":"Face-down"} tile">${ghost}</button>`;
