@@ -2123,6 +2123,9 @@ function newVine(){
       cells.forEach(([jj,f,o],k)=>{trail.add(jj);tiles[jj]=k===cells.length-1?{s:"B",r:rint(4),up:false}:{s:o===vopp(f)?"I":"L",r:rint(4),up:false}});
       return cells;
     };
+    // The first tile at the back door is always a crossroads, with false trails off its other sides
+    {const[x0,y0]=vxy(path[0]);tiles[path[0]]={s:"X",r:rint(4),up:false,sr:0};xs++;
+      for(const d of shuffle([1,2,4,8].filter(d=>!(need[0]&d))))grow(x0,y0,d)}
     for(const i of shuffle(path.map((_,k)=>k).slice(1,-1))){
       if(forks>=VFORKS)break;
       const ix=path[i],[x,y]=vxy(ix),free=shuffle([1,2,4,8].filter(d=>!(need[i]&d)));
@@ -2242,7 +2245,7 @@ const recipe=t=>t.map((n,k)=>n?`${n} ${SLNAME["ryb"[k]]}`:"").filter(Boolean).jo
 
 const PUZZLES={
   vine:{name:"Carriage 14 · Vine floor",sub:"Earth carriage",icon:"🌿",make:newVine,act:actVine,pub:pubVine,
-    how:"Tap a glowing tile to turn it over, then tap it again to rotate it. Grow one vine from the back door to the front door. You can only turn over tiles next to ones you've already turned. Crossroads and junctions branch off into false trails, red blood roots are dead ends, and there's only one way through."},
+    how:"Tap a glowing tile to turn it over, then tap it again to rotate it. Grow one vine from the back door to the front door. You can only turn over tiles next to ones you've already turned. The first tile is a crossroads, junctions branch off into false trails, red blood roots are dead ends, and there's only one way through."},
   lava:{name:"Carriage 12 · Lava floor",sub:"Fire carriage",icon:"🔥",make:newLava,act:actLava,pub:pubLava,
     how:"Tap a stone next to safe ground to step on it. Each number shows how many lava tiles touch that stone. Switch on 🚩 Mark to flag tiles you think are lava. Reach the front door."},
   slime:{name:"Carriage 10 · Slime door",sub:"Weeping walls",icon:"🧪",make:newSlime,act:actSlime,pub:pubSlime,
