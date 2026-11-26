@@ -565,6 +565,73 @@ body.in-combat{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 @keyframes pzspin{to{transform:rotate(360deg)}}
 @keyframes pzdot{0%,100%{opacity:.2}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.vt.can,.lt.can,.lt.lava,.drip i,.pz-orb,.pz-dots i,.sl-weep.fast{animation:none}}
+.pz-board.pz-stones{max-width:600px}
+.sg-wrap,.sf-wrap{display:flex;flex-direction:column;gap:3px;padding:6px;border-radius:12px;background:radial-gradient(circle at 30% 20%,rgba(120,190,90,.18),transparent 60%),#16200f;border:2px solid #4d6b34}
+.sg-cols,.sg-row{display:grid;grid-template-columns:30px repeat(10,1fr) 30px;gap:3px;align-items:center}
+.sg-cols span,.sf-cols span{font-size:.7rem;color:var(--muted);text-align:center;font-weight:700}
+.sg-lbl{font-size:.7rem;color:var(--muted);text-align:center;font-weight:700;line-height:1.1}
+.sg-lbl b{color:#c9f59a;font-size:.62rem}
+.sg{aspect-ratio:1;padding:0;min-width:0;border-radius:7px;position:relative;background:linear-gradient(150deg,#8b8780,#5d5a55);border:1px solid #9b968e;cursor:pointer;transition:transform .15s}
+.sg:active{transform:scale(.92)}
+.sgsvg{width:100%;height:100%;display:block}
+.sg-groove{stroke:#3a2f25;stroke-width:22;stroke-linecap:butt}
+.sg-knot{fill:#3a2f25}.sg-end{fill:#3a2f25;stroke:#2a221a;stroke-width:3}
+.sg.lit .sg-groove,.sg.lit .sg-knot,.sg.lit .sg-end{stroke:#9be05a;fill:#9be05a}
+.sg.lit .sg-groove{stroke:#7ccf48}
+.sg.walked{box-shadow:0 0 0 2px #ffe27a}
+.sg.sol{box-shadow:inset 0 0 0 3px #ffe27a}
+.sg.trap,.sg.sprung{background:linear-gradient(150deg,#9b4a40,#5c2620);border-color:#ff7a6a}
+.sg-spider{position:absolute;right:-2px;top:-4px;font-style:normal;font-size:.8rem}
+.sg-spider.dm{opacity:.85}
+.sf-wrap{max-width:380px;width:100%;margin-inline:auto;background:radial-gradient(circle at 70% 80%,rgba(176,107,255,.2),transparent 55%),#141d0f}
+.sf-cols,.sf-row{display:grid;grid-template-columns:22px repeat(6,1fr) 22px;gap:4px;align-items:center}
+.sf{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;padding:0;min-width:0;font-family:var(--f-num);font-size:1.15rem}
+.sf.hid{background:radial-gradient(circle at 35% 35%,#4e7a32,#2b4a1c);border:1px solid #5f8c3e}
+.sf.hid.can{box-shadow:0 0 0 2px #c9f59a;animation:pzpulse 1.6s ease-in-out infinite}
+.sf.hid.secret{background:radial-gradient(circle at 35% 35%,#7a3f8c,#3d1f4a)}
+.sf.safe{background:linear-gradient(160deg,#6b5236,#4a3823);border:1px solid #7a6040}
+.sf.pod{background:radial-gradient(circle,#c86bff,#5a1f7a);border:1px solid #e0a0ff}
+.sf-ends{display:flex;justify-content:space-between;font-size:.75rem;font-weight:800;color:#c9f59a;padding:2px 4px 0}
+.bk-room{display:flex;flex-direction:column;gap:12px;padding:12px;border-radius:14px;background:radial-gradient(circle at 50% 0%,rgba(79,156,255,.22),transparent 60%),var(--surface);border:1px solid #35507a}
+.bk-gnomes{text-align:center;font-weight:800}.bk-gnomes span{display:block;font-weight:400;color:var(--muted);font-style:italic}
+.bk-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.bk{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.bk-pail{position:relative;width:70%;border:3px solid #b8b0a4;border-top:none;border-radius:0 0 18px 18px;overflow:hidden;background:#1a1612}
+.bk:first-child .bk-pail{height:90px}.bk:last-child .bk-pail{height:150px}
+.bk-pail i{position:absolute;inset:auto 0 0;height:var(--fill);background:linear-gradient(#6fb8ff,#2f6fd0);transition:height .4s}
+.bk-pail b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-num);font-size:1.4rem;color:#fff;text-shadow:0 1px 3px #000}
+.bk-btns{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.bk-btns .btn{padding:6px 10px}
+.rb{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;border-radius:14px;text-align:center;background:radial-gradient(circle at 50% 10%,rgba(216,67,47,.3),transparent 60%),var(--surface);border:1px solid #7a2a22}
+.rb-box{width:120px;position:relative}
+.rb-lid{height:22px;border-radius:6px 6px 2px 2px;background:linear-gradient(#ff5a4a,#b8241a);transition:transform .5s;transform-origin:0 100%}
+.rb-body{height:70px;border-radius:2px 2px 8px 8px;background:linear-gradient(#d8342a,#8c1a12);display:grid;place-items:center;font-size:1.8rem;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)}
+.rb.open .rb-lid{transform:rotate(-35deg) translate(-6px,-8px)}
+.rb.shut .rb-body{filter:grayscale(.6)}
+.rb-q{margin:0;font-family:var(--f-display);font-size:1.25rem;color:#ffd7a0}
+.rb-form{display:flex;gap:8px;width:100%;max-width:320px}.rb-form input{flex:1;min-width:0}
+.rb-coins{display:flex;align-items:center;gap:6px;font-size:1.3rem}.rb-coins .gone{opacity:.18;filter:grayscale(1)}.rb-coins small{font-size:.85rem;color:var(--muted)}
+.rb-tries{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.rb-tries span{padding:3px 10px;border-radius:999px;font-weight:700}
+.rb-tries .no{background:rgba(216,67,47,.25);text-decoration:line-through}.rb-tries .ok{background:rgba(155,224,90,.3)}
+.ss-room{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto auto;gap:8px;padding:10px;border-radius:14px;background:radial-gradient(circle,rgba(255,207,58,.12),transparent 70%),var(--surface);border:1px solid var(--line);max-width:380px;width:100%;margin-inline:auto}
+.ss{aspect-ratio:1;border-radius:14px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#221d18;border:2px solid #4a3f33;filter:saturate(.25) brightness(.7);transition:filter .3s,box-shadow .3s;position:relative}
+.ss span{font-size:1.8rem}.ss b{font-size:.8rem}.ss small{position:absolute;top:3px;right:6px;color:#ffe27a;font-weight:800}
+.ss.on{filter:none;border-color:var(--sc);box-shadow:0 0 18px var(--sc);background:color-mix(in srgb,var(--sc) 25%,#221d18)}
+.ss.s0{grid-area:1/2}.ss.s1{grid-area:2/3}.ss.s2{grid-area:3/2}.ss.s3{grid-area:2/1}
+.ss-mid{grid-area:2/2;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.8rem}.ss-mid small{font-size:.75rem;color:var(--muted)}
+.vv-room{display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px;border-radius:14px;background:var(--surface);border:1px solid #35507a}
+.vv-sink{position:relative;width:min(100%,280px);height:110px;border:4px solid #cfd6de;border-top:none;border-radius:0 0 60px 60px;overflow:hidden;background:#15191e}
+.vv-sink i{position:absolute;inset:auto 0 0;background:linear-gradient(#7fc4ff,#2f6fd0);transition:height .6s}
+.vv-sink span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;color:#fff;text-shadow:0 1px 3px #000}
+.vv-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.vv{width:88px;padding:8px 4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:4px;background:#1f1a15;border:2px solid var(--vc);position:relative}
+.vv-wheel{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:1.4rem;background:radial-gradient(circle,#2a2520 40%,var(--vc) 42%,var(--vc) 55%,#2a2520 57%);transition:transform .5s}
+.vv.on .vv-wheel{transform:rotate(180deg)}.vv.on{box-shadow:0 0 14px var(--vc)}
+.vv small{position:absolute;top:3px;right:6px;color:#ffe27a;font-weight:800}
+.n-picks{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.n-picks .chip{cursor:pointer;font-size:.85rem;padding:6px 12px;background:rgba(207,166,92,.16);color:var(--ink);border-color:var(--line)}
+.pz-ans{margin:0;color:#ffe27a!important}
+.pzflash.trap{background:linear-gradient(135deg,#8c1a12,#3a1410);color:#fff}
+.pzflash.poison{background:linear-gradient(135deg,#7a2fa0,#2f6a1a);color:#fff}
+.pzflash.steam{background:linear-gradient(135deg,#d9e2ea,#ff8a5c);color:#1b150e}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -1680,7 +1747,7 @@ function campSheet(){
 }
 function newCampSheet(){
   openSheet(`<h2>New campaign</h2><form class="stack" id="nf">
-    <div class="f"><label for="n-name">Name</label><input type="text" id="n-name" placeholder="e.g. Curse of the Ash Road"></div>
+    <div class="f"><label for="n-name">Name</label><input type="text" id="n-name" placeholder="e.g. Curse of the Ash Road"><div class="n-picks">${["Avernus Express","Little Big Trouble"].map(n=>`<button type="button" class="chip" data-pick="${n}">${n}</button>`).join("")}</div><p class="hint" style="margin:0">These names come with their own ready-made puzzles.</p></div>
     <div class="f"><label for="n-pw">DM password</label><input type="password" id="n-pw" autocomplete="new-password" placeholder="At least 4 characters"></div>
     <div class="f"><label for="n-pw2">Type it again</label><input type="password" id="n-pw2" autocomplete="new-password"></div>
     <p class="hint" style="margin:0">You'll get a code to give your players. Keep the password to yourself: with the code and password, anyone can open the DM screen.</p>
@@ -1688,6 +1755,7 @@ function newCampSheet(){
     <div class="foot"><button type="button" class="btn ghost" data-x="c">Cancel</button><button class="btn gold">Create</button></div></form>`,b=>{
     setTimeout(()=>b.querySelector("#n-name").focus(),250);
     b.querySelector('[data-x="c"]').onclick=closeSheet;
+    b.querySelectorAll("[data-pick]").forEach(x=>x.onclick=()=>{b.querySelector("#n-name").value=x.dataset.pick;b.querySelector("#n-pw").focus()});
     const msg=t=>{const m=b.querySelector("#nfMsg");m.hidden=false;m.textContent=t};
     b.querySelector("#nf").onsubmit=async e=>{e.preventDefault();
       const n=b.querySelector("#n-name").value.trim(),pw=b.querySelector("#n-pw").value,pw2=b.querySelector("#n-pw2").value;
@@ -2243,15 +2311,148 @@ function actSlime(b,a,emit){
 function pubSlime(b){return {basin:b.basin,rgb:mixRGB(b.basin),seals:b.seals.map(s=>({rgb:mixRGB(s.t),done:s.done})),solved:b.solved,wrong:b.wrong}}
 const recipe=t=>t.map((n,k)=>n?`${n} ${SLNAME["ryb"[k]]}`:"").filter(Boolean).join(" + ");
 
+/* ---------- Little Big Trouble puzzles ---------- */
+const rotm=(m,r)=>{r=((r%4)+4)%4;for(let k=0;k<r;k++)m=((m<<1)|(m>>3))&15;return m};
+const SGD=[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]];
+const SGROW="ABCDE",SGW=10,SGH=5,SGIN=20,SGOUT=29;
+const sgName=i=>SGROW[(i/SGW)|0]+(i%SGW+1);
+/* The stone garden, as solved in the DM key (N1 E2 S4 W8). Six trap stones hide Trap Spiders. */
+const SGKEY=[6,15,5,1,3,1,1,5,1,3, 5,7,10,10,12,7,5,1,5,7, 9,5,7,10,9,3,3,7,6,10, 3,5,7,10,10,12,6,10,15,7, 5,3,1,7,3,3,9,5,5,3];
+const SGTRAP=[2,18,26,31,44,49];
+const SGSAFE="C1 B1 A1 A2 B2 B3 B4 B5 C5 C4 C3 D3 D4 D5 D6 E6 E7 D7 D8 D9 C9 C10".split(" ").map(n=>SGROW.indexOf(n[0])*SGW+(+n.slice(1)-1));
+function sgMask(t){return rotm(t.m,t.r)}
+function sgLinks(b,ok){ /* cells reachable from the west edge of C1 */
+  const T=b.tiles,seen=new Set();if(!(sgMask(T[SGIN])&8))return seen;
+  const q=[SGIN];seen.add(SGIN);
+  while(q.length){const i=q.shift(),x=i%SGW,y=(i/SGW)|0,m=sgMask(T[i]);
+    for(const[dx,dy,bit]of SGD){if(!(m&bit))continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=SGW||ny>=SGH)continue;
+      const j=ny*SGW+nx;if(seen.has(j)||!(sgMask(T[j])&rotm(bit,2))||(ok&&!ok(j)))continue;seen.add(j);q.push(j)}}
+  return seen;
+}
+function sgRoute(b){ /* the connected route with the fewest live traps, then the fewest stones */
+  const T=b.tiles,live=i=>T[i].trap&&!T[i].sprung;
+  if(!(sgMask(T[SGIN])&8)||!(sgMask(T[SGOUT])&2))return null;
+  const best=new Map([[SGIN,[live(SGIN)?1:0,1]]]),prev=new Map(),q=[SGIN];
+  while(q.length){q.sort((a,b2)=>best.get(a)[0]-best.get(b2)[0]||best.get(a)[1]-best.get(b2)[1]);const i=q.shift(),[c,l]=best.get(i),x=i%SGW,y=(i/SGW)|0,m=sgMask(T[i]);
+    for(const[dx,dy,bit]of SGD){if(!(m&bit))continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=SGW||ny>=SGH)continue;
+      const j=ny*SGW+nx;if(!(sgMask(T[j])&rotm(bit,2)))continue;const nc=c+(live(j)?1:0),old=best.get(j);
+      if(!old||nc<old[0]||(nc===old[0]&&l+1<old[1])){best.set(j,[nc,l+1]);prev.set(j,i);if(!q.includes(j))q.push(j)}}}
+  if(!best.has(SGOUT))return null;
+  const path=[];for(let i=SGOUT;i!=null;i=prev.get(i))path.unshift(i);
+  return {traps:best.get(SGOUT)[0],path};
+}
+function newStones(){
+  for(;;){const b={tiles:SGKEY.map((m,i)=>({m,r:rint(4),trap:SGTRAP.includes(i),sprung:false})),solved:false,walks:0,ambush:0};
+    SGSAFE.forEach(i=>{if(b.tiles[i].m!==15&&b.tiles[i].r===0)b.tiles[i].r=1+rint(3)});
+    if(!sgRoute(b))return b}
+}
+function actStones(b,a,emit){
+  if(b.solved)return;
+  if(a.k==="tap"){const t=b.tiles[a.i|0];if(t)t.r=(t.r+1)%4;return}
+  if(a.k==="walk"){const rt=sgRoute(b);if(!rt)return;b.walks++;
+    if(!rt.traps){b.solved=true;b.route=rt.path;emit({k:"win",msg:"🌼 The party picks its way across the stones and out of the garden. No spiders stir!"});return}
+    const hit=rt.path.filter(i=>b.tiles[i].trap&&!b.tiles[i].sprung);hit.forEach(i=>b.tiles[i].sprung=true);b.ambush+=hit.length;
+    emit({k:"trap",msg:`🕷️ Click! A stone sinks at ${hit.map(sgName).join(", ")}. ${hit.length>1?"Trap Spiders burst":"A Trap Spider bursts"} out and ambush${hit.length>1?"":"es"} the party!`,
+      dm:`🕷️ Trap stone${hit.length>1?"s":""} at ${hit.map(sgName).join(", ")}: ${hit.length>1?hit.length+" Trap Spiders ambush":"a Trap Spider ambushes"} the party. Roll initiative!`});}
+}
+function pubStones(b){const lit=sgLinks(b),rt=sgRoute(b);
+  return {t:b.tiles.map(t=>[sgMask(t),t.sprung?1:0]),lit:[...lit],conn:!!rt,solved:b.solved,route:b.route||null,ambush:b.ambush}}
+
+/* The poison seed field: a fixed 6 x 6 field, columns A-F, rows 1-6. Enter from the west, leave to the east. */
+const SFW=6,SFH=6,SFMINE=[3,7,16,20,25,27];
+function newSeeds(){
+  const tiles=Array.from({length:SFW*SFH},(_,i)=>{const x=i%SFW,y=(i/SFW)|0;let n=0;
+    for(const[dx,dy]of L8){const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<SFW&&ny<SFH&&SFMINE.includes(ny*SFW+nx))n++}
+    return {pod:SFMINE.includes(i),n,up:false,flag:false}});
+  return {W:SFW,H:SFH,tiles,solved:false,hits:0};
+}
+function seedCan(W,H,safeUp,i){return i%W===0||lavaCan(W,H,safeUp,i)}
+function seedOpen(b,i){
+  const q=[i];
+  while(q.length){const k=q.shift(),t=b.tiles[k];if(t.up)continue;t.up=true;t.flag=false;
+    if(t.n===0&&!t.pod){const x=k%b.W,y=(k/b.W)|0;for(const[dx,dy]of L8){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=b.W||ny>=b.H)continue;const j=ny*b.W+nx;if(!b.tiles[j].up&&!b.tiles[j].pod)q.push(j)}}}
+}
+function actSeeds(b,a,emit){
+  if(b.solved)return;
+  const i=a.i|0,t=b.tiles[i];if(!t||t.up)return;
+  if(a.k==="flag"){t.flag=!t.flag;return}
+  if(a.k!=="tap"||t.flag||!seedCan(b.W,b.H,j=>b.tiles[j].up&&!b.tiles[j].pod,i))return;
+  if(t.pod){t.up=true;b.hits++;emit({k:"poison",msg:`☠️ A seed pod bursts at ${"ABCDEF"[i%SFW]}${((i/SFW)|0)+1}! DC 13 Con save: 3d6 poison and poisoned for 1 minute (half and not poisoned on a success).`});return}
+  seedOpen(b,i);
+  if(b.tiles.some((x,k)=>k%SFW===SFW-1&&x.up&&!x.pod)){b.solved=true;emit({k:"win",msg:"🌱 You reach the far side of the seed field!"})}
+}
+function pubSeeds(b){return {W:b.W,H:b.H,solved:b.solved,hits:b.hits,t:b.tiles.map(t=>t.up?(t.pod?"P":t.n):(t.flag?"F":null))}}
+
+/* Wimble and Tock's buckets: a 3 L and a 5 L bucket, measure exactly 4 L */
+const BKCAP={a:3,b:5};
+function newBuckets(){return {a:0,b:0,moves:0,wrong:0,solved:false}}
+function actBuckets(b,a,emit){
+  if(b.solved)return;const v=a.v==="a"?"a":"b",o=v==="a"?"b":"a";
+  if(a.k==="fill"){if(b[v]===BKCAP[v])return;b[v]=BKCAP[v];b.moves++;return}
+  if(a.k==="empty"){if(!b[v])return;b[v]=0;b.moves++;return}
+  if(a.k==="pour"){const n=Math.min(b[v],BKCAP[o]-b[o]);if(!n)return;b[v]-=n;b[o]+=n;b.moves++;return}
+  if(a.k==="give"){
+    if(b.b===4){b.solved=true;emit({k:"win",msg:`🪣 Exactly 4 litres! Wimble and Tock cheer and hand over their reward. (${b.moves} moves)`});return}
+    b.wrong++;emit({k:"bad",msg:`📣 “That's not four!” Wimble and Tock shout at once. The 5 L bucket holds ${b.b} L.`});
+  }
+}
+function pubBuckets(b){return {a:b.a,b:b.b,moves:b.moves,wrong:b.wrong,solved:b.solved}}
+
+/* The red box riddle */
+const RB_Q="O, T, T, F, F, S, S. What comes next?";
+function newRedbox(){return {tries:[],solved:false,shut:false}}
+function actRedbox(b,a,emit){
+  if(b.solved||b.shut||a.k!=="guess")return;
+  const g=String(a.v||"").trim().slice(0,30);if(!g)return;
+  const n=g.toLowerCase().replace(/[^a-z0-9]/g,"");
+  if(n==="e"||n==="eight"||n==="8"){b.tries.push({g,ok:true});b.solved=true;emit({k:"win",msg:"🎁 E for Eight! The red box springs open: a rope uncoils up to the attic hatch, and the coin comes back doubled."});return}
+  b.tries.push({g,ok:false});
+  if(b.tries.length>=3){b.shut=true;emit({k:"bad",msg:"🧱 Three wrong answers. A wall panel drops shut and the red box stays locked. Try the chimney instead."});return}
+  emit({k:"bad",msg:`🪙 “${g}” is wrong. The coin vanishes. ${3-b.tries.length} ${3-b.tries.length===1?"try":"tries"} left.`});
+}
+function pubRedbox(b){return {tries:b.tries,solved:b.solved,shut:b.shut}}
+
+/* The Season Room: touch the murals in the order of the year */
+const SEASONS=[{n:"Spring",ic:"🌸",c:"#7fd36a"},{n:"Summer",ic:"☀️",c:"#ffcf3a"},{n:"Autumn",ic:"🍂",c:"#e57a2c"},{n:"Winter",ic:"❄️",c:"#8fd0ff"}];
+function newSeasons(){return {o:rint(4),step:0,wrong:0,solved:false}}
+function actSeasons(b,a,emit){
+  if(b.solved||a.k!=="tap")return;const s=a.v|0;if(s<0||s>3)return;
+  if(s===b.step){b.step++;if(b.step===4){b.solved=true;emit({k:"win",msg:"🍃 Winter glows last, the year turns, and the doors swing open to the Mouse Den!"})}return}
+  b.step=0;b.wrong++;emit({k:"bad",msg:"🌑 Wrong season! Every mural goes dark again."});
+}
+function pubSeasons(b){return {o:b.o,step:b.step,wrong:b.wrong,solved:b.solved}}
+
+/* The sink: three valves drain the flood in the right order (cold, hot, mixed) */
+const VALVES=[{n:"Cold",ic:"❄️",c:"#4f9cff"},{n:"Hot",ic:"🔥",c:"#ff5a3c"},{n:"Mixed",ic:"💧",c:"#b06bff"}];
+function newValves(){return {pos:shuffle([0,1,2]),step:0,wrong:0,solved:false}}
+function actValves(b,a,emit){
+  if(b.solved||a.k!=="tap")return;const v=a.v|0;if(v<0||v>2)return;
+  if(v===b.step){b.step++;if(b.step===3){b.solved=true;emit({k:"win",msg:"🛁 Glug, glug! The flood swirls away down the plughole."})}else emit({k:"ok",msg:`🔧 The ${VALVES[v].n.toLowerCase()} valve turns with a clunk. The water drops a little.`});return}
+  b.step=0;b.wrong++;emit({k:"steam",msg:"♨️ Steam blasts from the pipes! DC 13 Dex save: 2d6 fire damage (half on a success). The water rises again."});
+}
+function pubValves(b){return {pos:b.pos,step:b.step,wrong:b.wrong,solved:b.solved}}
+
 const PUZZLES={
   vine:{name:"Carriage 14 · Vine floor",sub:"Earth carriage",icon:"🌿",make:newVine,act:actVine,pub:pubVine,
     how:"Tap a glowing tile to turn it over, then tap it again to rotate it. Grow one vine from the back door to the front door. You can only turn over tiles next to ones you've already turned. The first tile is a crossroads, junctions branch off into false trails, red blood roots are dead ends, and there's only one way through."},
   lava:{name:"Carriage 12 · Lava floor",sub:"Fire carriage",icon:"🔥",make:newLava,act:actLava,pub:pubLava,
     how:"Tap a stone next to safe ground to step on it. Each number shows how many lava tiles touch that stone. Switch on 🚩 Mark to flag tiles you think are lava. Reach the front door."},
   slime:{name:"Carriage 10 · Slime door",sub:"Weeping walls",icon:"🧪",make:newSlime,act:actSlime,pub:pubSlime,
-    how:"Tap the weeping walls to drip slime into the basin, up to 6 drops. When the basin matches a seal's colour, tap the seal to pour it on. Wrong colours make the walls weep faster."}
+    how:"Tap the weeping walls to drip slime into the basin, up to 6 drops. When the basin matches a seal's colour, tap the seal to pour it on. Wrong colours make the walls weep faster."},
+  stones:{name:"Stone garden",sub:"The trap spider garden",icon:"🪨",make:newStones,act:actStones,pub:pubStones,reveal:"Show traps & path",
+    how:"Tap a stone to give it a quarter turn. Line up the grooves into one path from IN (C1) to OUT (C10): stones only join when both edges meet. Grooves glow green while they join up to IN. Some stones hide something nasty, so listen carefully before you walk."},
+  seeds:{name:"Poison seed field",sub:"The vegetable patch",icon:"🌱",make:newSeeds,act:actSeeds,pub:pubSeeds,reveal:"Show seed pods",
+    how:"Enter from the west edge (column A). Tap a patch next to safe ground to step on it. Each number counts the poison pods around that patch. Switch on 🚩 Mark to flag pods. Reach the east edge (column F)."},
+  buckets:{name:"Wimble & Tock's buckets",sub:"The gnomes' challenge",icon:"🪣",make:newBuckets,act:actBuckets,pub:pubBuckets,reveal:"Show answer",
+    how:"Fill, empty and pour between the 3 litre and 5 litre buckets. When the big bucket holds exactly 4 litres, give it to the gnomes."},
+  redbox:{name:"The red box",sub:"A riddle in the wall",icon:"🎁",make:newRedbox,act:actRedbox,pub:pubRedbox,reveal:"Show answer",
+    how:"The red box asks a riddle. Type the answer and tap Speak. Each wrong answer costs a coin, and after three the box stays shut for good."},
+  seasons:{name:"The Season Room",sub:"Four murals",icon:"🌸",make:newSeasons,act:actSeasons,pub:pubSeasons,reveal:"Show order",
+    how:"Touch the murals in the right order to light them. A wrong mural makes them all go dark again."},
+  valves:{name:"The sink valves",sub:"The flooded kitchen",icon:"🚰",make:newValves,act:actValves,pub:pubValves,reveal:"Show order",
+    how:"Turn the three valves in the right order to drain the flood. The wrong valve blasts everyone with steam."}
 };
-const AVERNUS_PZ=["vine","lava","slime"];
+const AVERNUS_PZ=["vine","lava","slime"],LBT_PZ=["stones","seeds","buckets","redbox","seasons","valves"];
 
 /* DM side: state lives in the campaign and is shared without its hidden answers */
 function pzBoard(pz,id){if(!pz.boards[id]&&PUZZLES[id])pz.boards[id]=PUZZLES[id].make();return pz.boards[id]}
@@ -2286,7 +2487,7 @@ function pzCheckEv(key,ev,mine){
 function pzFlash(ev,mine){
   const dm=S.core.mode==="dm";
   const msg=ev.k==="lava"?(dm?"🔥 Lava! Whoever stepped there takes 2d6 fire damage.":mine?"🔥 You stepped on lava! Take 2d6 fire damage.":"🔥 Lava! Someone's been burned: 2d6 fire damage.")
-    :ev.msg||"";
+    :(dm&&ev.dm)||ev.msg||"";
   if(!msg)return;
   let el=document.getElementById("pzflash");
   if(!el){el=document.createElement("div");el.id="pzflash";el.setAttribute("role","status");document.body.appendChild(el)}
@@ -2348,7 +2549,71 @@ function slimeHTML(p,full){
     </div>
     <div class="sl-back">⬆ Back door</div></div>`;
 }
-const PZDRAW={vine:vineHTML,lava:lavaHTML,slime:slimeHTML};
+function stoneSVG(m,cls){
+  const arm=[[50,0],[100,50],[50,100],[0,50]];let g="";
+  [1,2,4,8].forEach((bit,k)=>{if(m&bit)g+=`<line x1="50" y1="50" x2="${arm[k][0]}" y2="${arm[k][1]}" class="sg-groove"/>`});
+  const n=[1,2,4,8].filter(x=>m&x).length;
+  g+=n===1?`<circle cx="50" cy="50" r="13" class="sg-end"/>`:`<circle cx="50" cy="50" r="10" class="sg-knot"/>`;
+  return `<svg viewBox="0 0 100 100" class="sgsvg ${cls||""}" aria-hidden="true">${g}</svg>`;
+}
+function stonesHTML(p,full){
+  const lit=new Set(p.lit||[]),show=full&&PZUI.reveal,safe=show?new Set(SGSAFE):null,route=new Set(p.route||[]);
+  let h=`<div class="sg-wrap"><div class="sg-cols"><span></span>${Array.from({length:SGW},(_,x)=>`<span>${x+1}</span>`).join("")}<span></span></div>`;
+  for(let y=0;y<SGH;y++){
+    h+=`<div class="sg-row"><span class="sg-lbl">${y===2?"<b>IN ➜</b>":SGROW[y]}</span>`;
+    for(let x=0;x<SGW;x++){const i=y*SGW+x,[m,sp]=p.t[i],trap=show&&full.tiles[i].trap;
+      h+=`<button class="sg${lit.has(i)?" lit":""}${route.has(i)?" walked":""}${sp?" sprung":""}${trap?" trap":""}${safe&&safe.has(i)?" sol":""}" data-act="pzTap" data-i="${i}" aria-label="Stone ${sgName(i)}, tap to turn">${stoneSVG(m,"")}${sp?`<i class="sg-spider">🕷️</i>`:trap?`<i class="sg-spider dm">🕷️</i>`:""}</button>`}
+    h+=`<span class="sg-lbl r">${y===2?"<b>➜ OUT</b>":""}</span></div>`;
+  }
+  h+=`</div><div class="pz-tools"><button class="btn gold" data-act="pzDo" data-k="walk"${p.conn&&!p.solved?"":" disabled"}>🚶 Walk the path</button><span class="hint">${p.solved?"Across safely!":p.conn?"A path joins IN to OUT. Ready to cross?":"Turn the stones until a groove runs from IN to OUT."}</span>${p.ambush?`<span class="pz-burn">🕷️ Ambushed ${p.ambush}×</span>`:""}</div>`;
+  if(show)h+=`<p class="hint" style="margin:0">Gold outline: the safe path (22 stones). 🕷️ Trap stones: A3, B9, C7, D2, E5, E10. Lighter sound: Perception DC 14 or Survival DC 12.</p>`;
+  return h;
+}
+const SCOL=LCOL;
+function seedsHTML(p,full){
+  const safeUp=i=>p.t[i]!=null&&p.t[i]!=="P"&&p.t[i]!=="F",show=full&&PZUI.reveal;
+  let h=`<div class="sf-wrap"><div class="sf-cols"><span></span>${"ABCDEF".split("").map(c=>`<span>${c}</span>`).join("")}<span></span></div>`;
+  for(let y=0;y<SFH;y++){
+    h+=`<div class="sf-row"><span class="sg-lbl">${y+1}</span>`;
+    for(let x=0;x<SFW;x++){const i=y*SFW+x,t=p.t[i];
+      if(t==="P"){h+=`<div class="sf pod"><span>☠️</span></div>`;continue}
+      if(t!=null&&t!=="F"){h+=`<div class="sf safe">${t?`<b style="color:${SCOL[t]}">${t}</b>`:""}</div>`;continue}
+      const can=!p.solved&&seedCan(p.W,p.H,safeUp,i),secret=show&&full.tiles[i].pod;
+      h+=`<button class="sf hid${can?" can":""}${secret?" secret":""}" data-act="pzTap" data-i="${i}" aria-label="${t==="F"?"Flagged patch":can?"Step here":"Unknown patch"}">${t==="F"?"🚩":secret?"☠️":""}</button>`}
+    h+=`<span class="sg-lbl r"></span></div>`;
+  }
+  return h+`<div class="sf-ends"><span>⬅ West edge: enter</span><span>Exit: east edge ➡</span></div></div>
+    <div class="pz-tools"><button class="btn${PZUI.flag?" on":""}" data-act="pzFlag" aria-pressed="${PZUI.flag}">🚩 Mark ${PZUI.flag?"on":"off"}</button>${p.hits?`<span class="pz-burn">☠️ Burst ${p.hits}×</span>`:""}</div>`;
+}
+function bucketsHTML(p){
+  const dis=p.solved?" disabled":"";
+  const one=(v,cap,label)=>`<div class="bk"><div class="bk-pail" style="--fill:${(p[v]/cap*100).toFixed(0)}%"><i></i><b>${p[v]} L</b></div><small>${label} · ${cap} L bucket</small>
+    <div class="bk-btns"><button class="btn" data-act="pzDo" data-k="fill" data-v="${v}"${dis}>Fill</button><button class="btn" data-act="pzDo" data-k="empty" data-v="${v}"${dis}>Empty</button><button class="btn" data-act="pzDo" data-k="pour" data-v="${v}"${dis}>Pour ${v==="a"?"➜":"⬅"}</button></div></div>`;
+  return `<div class="bk-room${p.solved?" solved":""}"><div class="bk-gnomes">🧙‍♂️ Wimble <span>“Exactly four litres in the big bucket, please!”</span> Tock 🧙</div>
+    <div class="bk-pair">${one("a",3,"Small")}${one("b",5,"Big")}</div>
+    <div class="pz-tools" style="justify-content:center"><button class="btn gold" data-act="pzDo" data-k="give"${dis}>🎁 Give the big bucket to the gnomes</button><span class="hint">Moves: ${p.moves}</span></div></div>`;
+}
+function redboxHTML(p){
+  const left=3-p.tries.length,done=p.solved||p.shut;
+  return `<div class="rb${p.solved?" open":""}${p.shut?" shut":""}"><div class="rb-box"><div class="rb-lid"></div><div class="rb-body"><span>${p.solved?"🪢":p.shut?"🔒":"❓"}</span></div></div>
+    <p class="rb-q">${RB_Q}</p>
+    ${done?"":`<form class="rb-form" data-form="pzGuess"><input type="text" id="pzGuessIn" maxlength="30" autocomplete="off" placeholder="Your answer" aria-label="Your answer"><button class="btn gold">Speak</button></form>`}
+    <div class="rb-coins">${Array.from({length:3},(_,k)=>`<span class="${k<p.tries.filter(t=>!t.ok).length?"gone":""}">🪙</span>`).join("")}<small>${done?"":left+" "+(left===1?"try":"tries")+" left"}</small></div>
+    ${p.tries.length?`<div class="rb-tries">${p.tries.map(t=>`<span class="${t.ok?"ok":"no"}">${esc(t.g)}</span>`).join("")}</div>`:""}</div>`;
+}
+function seasonsHTML(p,full){
+  const show=full&&PZUI.reveal,pos=[0,1,2,3].map(k=>(k+p.o)%4); /* clockwise from the top */
+  const cell=(slot)=>{const s=pos[slot],S2=SEASONS[s],on=s<p.step;
+    return `<button class="ss s${slot}${on?" on":""}" style="--sc:${S2.c}" data-act="pzDo" data-k="tap" data-v="${s}"${p.solved?" disabled":""}><span>${S2.ic}</span><b>${S2.n}</b>${show?`<small>${s+1}</small>`:""}</button>`};
+  return `<div class="ss-room${p.solved?" solved":""}">${cell(0)}${cell(1)}${cell(2)}${cell(3)}<div class="ss-mid">${p.solved?"🚪 Open":"🚪"}<small>${p.step}/4 lit</small></div></div>`;
+}
+function valvesHTML(p,full){
+  const show=full&&PZUI.reveal,lvl=[100,70,40,0][p.step];
+  return `<div class="vv-room${p.solved?" solved":""}"><div class="vv-sink"><i style="height:${lvl}%"></i><span>${p.solved?"Drained!":"Flood"}</span></div>
+    <div class="vv-row">${p.pos.map(v=>{const V=VALVES[v],on=v<p.step;return `<button class="vv${on?" on":""}" style="--vc:${V.c}" data-act="pzDo" data-k="tap" data-v="${v}"${p.solved?" disabled":""}><span class="vv-wheel">${V.ic}</span><b>${V.n}</b>${show?`<small>${v+1}</small>`:""}</button>`}).join("")}</div>
+    ${p.wrong?`<span class="pz-burn">♨️ Steamed ${p.wrong}×</span>`:""}</div>`;
+}
+const PZDRAW={vine:vineHTML,lava:lavaHTML,slime:slimeHTML,stones:stonesHTML,seeds:seedsHTML,buckets:bucketsHTML,redbox:redboxHTML,seasons:seasonsHTML,valves:valvesHTML};
 function pzBoardHTML(id,pub,full){
   const P=PUZZLES[id];if(!P||!pub)return "";
   return `<div class="pz-board pz-${id}"><p class="pz-how">${P.how}</p>${PZDRAW[id](pub,full)}${pub.solved?`<div class="pz-done">Solved!</div>`:""}</div>`;
@@ -2361,8 +2626,8 @@ function puzzleView(ppz){
 }
 /* The Dungeon Master's puzzle section, under combat */
 function puzzleSection(){
-  const c=dmCamp(),pz=pzOf(c),av=isAvernus(),ids=av?AVERNUS_PZ:[];
-  if(!pz.active)return `<div class="pz-start"><button class="btn pz-go" data-act="pzStart">🧩 Start puzzle</button><p class="hint" style="margin:0">Switches every player's screen to a puzzle view. ${av?"Then pick which carriage puzzle they see.":"They'll see “Waiting for the Dungeon Master” while you describe the puzzle."}</p></div>`;
+  const c=dmCamp(),pz=pzOf(c),lbt=isLBT(),av=isAvernus()||lbt,ids=isAvernus()?AVERNUS_PZ:lbt?LBT_PZ:[];
+  if(!pz.active)return `<div class="pz-start"><button class="btn pz-go" data-act="pzStart">🧩 Start puzzle</button><p class="hint" style="margin:0">Switches every player's screen to a puzzle view. ${av?(lbt?"Then pick which puzzle they see.":"Then pick which carriage puzzle they see."):"They'll see “Waiting for the Dungeon Master” while you describe the puzzle."}</p></div>`;
   const cur=pz.cur&&PUZZLES[pz.cur];
   let h=`<section class="pzsec" id="puzzle"><div class="pz-h"><span class="pz-ic">🧩</span><div><h2>Puzzle</h2><small>Players see: <b>${cur?esc(cur.name):"Waiting for the Dungeon Master"}</b></small></div><button class="btn danger" data-act="pzEnd">End puzzle</button></div>`;
   if(ids.length){
@@ -2372,14 +2637,22 @@ function puzzleSection(){
   }else h+=`<p class="hint" style="margin:8px 0 0">This campaign has no ready-made puzzles yet. Players see “Waiting for the Dungeon Master” until you end the puzzle.</p>`;
   if(cur){
     const full=pzBoard(pz,pz.cur);
-    h+=`<div class="pz-dmtools"><button class="btn${PZUI.reveal?" on":""}" data-act="pzReveal" aria-pressed="${PZUI.reveal}">👁 ${pz.cur==="lava"?"Show lava":pz.cur==="slime"?"Show recipes":"Show solution"} (only you)</button><button class="btn" data-act="pzNew" data-p="${pz.cur}">🎲 New layout</button></div>`;
+    h+=`<div class="pz-dmtools"><button class="btn${PZUI.reveal?" on":""}" data-act="pzReveal" aria-pressed="${PZUI.reveal}">👁 ${pz.cur==="lava"?"Show lava":pz.cur==="slime"?"Show recipes":PUZZLES[pz.cur].reveal||"Show solution"} (only you)</button><button class="btn" data-act="pzNew" data-p="${pz.cur}">🎲 New layout</button></div>`;
+    if(PZUI.reveal&&PZANS[pz.cur])h+=`<p class="hint pz-ans">${PZANS[pz.cur]}</p>`;
     h+=pzBoardHTML(pz.cur,PUZZLES[pz.cur].pub(full),full);
   }
   return h+`</section>`;
 }
+const PZANS={buckets:"Fill 5 → pour into 3 → empty 3 → pour 5 into 3 (2 L in the 3) → fill 5 → pour into 3 until full: 4 L left in the 5.",redbox:"Answer: E (Eight). One, Two, Three, Four, Five, Six, Seven, Eight.",seasons:"Spring, Summer, Autumn, Winter. The murals run clockwise.",valves:"Cold, then Hot, then Mixed.",seeds:"Pods at D1, B2, E3, C4, B5 and D5."};
 function pzTap(el){
   const i=+el.dataset.i,ppz=isClient()?CL.puzzle:publicPuzzle(dmCamp()),p=ppz&&ppz.board;if(!p||p.solved)return;
   if(ppz.cur==="vine"&&!p.t[i]&&!vineCan(p.W,p.H,p.ec,j=>!!p.t[j],i)){toastMsg("Turn over a tile next to one that's already turned, starting at the back door.");return}
+  if(ppz.cur==="seeds"){
+    const t=p.t[i];if(t!=null&&t!=="F")return;
+    if(PZUI.flag){el.classList.add("pend");pzSend({k:"flag",i});return}
+    if(t==="F"){toastMsg("That patch is flagged. Switch on 🚩 Mark and tap it to remove the flag.");return}
+    if(!seedCan(p.W,p.H,j=>p.t[j]!=null&&p.t[j]!=="P"&&p.t[j]!=="F",i)){toastMsg("Step on a patch next to safe ground, starting from the west edge.");return}
+  }
   if(ppz.cur==="lava"){
     const t=p.t[i];if(t!=null&&t!=="F")return;
     if(PZUI.flag){el.classList.add("pend");pzSend({k:"flag",i});return}
@@ -3125,6 +3398,7 @@ function genItem(k){
 const GEN_KINDS=[["item","🎒","Random item","Magic items from the D&D rules"],["potion","🧪","Random potion","Potions, oils and the odd poison"],["weapon","⚔️","Random weapon","Ordinary, +1 to +3, or special"],["camp","🚂","Campaign item","Items made for this campaign"]];
 const GEN={item:[],potion:[],weapon:[],camp:[]};let genBusy=false;
 const isAvernus=()=>/avernus/i.test((activeMeta()||{}).name||"");
+const isLBT=()=>/little\s*big\s*trouble/i.test((activeMeta()||{}).name||"");
 function genHTML(){
   return `<div class="dl-sec-h"><h2>Random items</h2></div><p class="hint" style="margin-top:6px">Click as often as you like. Give an item straight to a hero, or note it down. Based on the free D&D 5e rules.</p>
   <div class="dl-gen">${GEN_KINDS.map(([k,ic,t,sub])=>{const cur=GEN[k][0];
@@ -3613,6 +3887,7 @@ document.addEventListener("click",e=>{
     case "pzTap":pzTap(b);break;
     case "pzAdd":b.classList.add("pend");pzSend({k:"add",c:b.dataset.c});break;
     case "pzEmpty":pzSend({k:"empty"});break;
+    case "pzDo":b.classList.add("pend");pzSend({k:b.dataset.k,v:b.dataset.v});break;
     case "pzPour":b.classList.add("pend");pzSend({k:"pour",i:+b.dataset.i});break;
     case "cParty":addParty();break;
     case "cMon":monSheet();break;
@@ -3639,6 +3914,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("submit",async e=>{
   const nf=e.target.closest('[data-form="dlNote"]');if(nf){e.preventDefault();const i=nf.querySelector("input"),v=i.value.trim();if(v){addLine("[DM note] "+v,S.core.active);i.value=""}return}
+  const gf=e.target.closest('[data-form="pzGuess"]');if(gf){e.preventDefault();const i=gf.querySelector("input"),v=i.value.trim();if(v){pzSend({k:"guess",v});i.value="";i.blur()}return}
   const jf=e.target.closest('[data-form="join"]');if(jf){e.preventDefault();joinCode(jf.querySelector("input").value);return}
   const lf=e.target.closest('[data-form="unlock"],[data-form="setpw"]');
   if(lf){e.preventDefault();
