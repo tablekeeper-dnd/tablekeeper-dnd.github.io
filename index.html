@@ -2634,6 +2634,7 @@ function puzzleSection(){
     h+=`<div class="pz-list">${ids.map(id=>{const P=PUZZLES[id],b=pz.boards[id],showing=pz.cur===id;
       return `<div class="pz-card${showing?" on":""}"><span class="pz-ic">${P.icon}</span><div class="pz-card-t"><b>${esc(P.name)}</b><small>${b?(b.solved?"✓ Solved":"In progress"):"Not started"}</small></div>
         ${showing?`<button class="btn" data-act="pzHide">Hide</button>`:`<button class="btn gold" data-act="pzShow" data-p="${id}">Show</button>`}</div>`}).join("")}</div>`;
+    h+=`<div class="pz-dmtools"><button class="btn" data-act="pzResetAll">↺ Reset all puzzles</button></div>`;
   }else h+=`<p class="hint" style="margin:8px 0 0">This campaign has no ready-made puzzles yet. Players see “Waiting for the Dungeon Master” until you end the puzzle.</p>`;
   if(cur){
     const full=pzBoard(pz,pz.cur);
@@ -3882,6 +3883,9 @@ document.addEventListener("click",e=>{
     case "pzNew":
       if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Tap again: new layout";setTimeout(()=>{if(b.isConnected){b.dataset.armed="";b.textContent="🎲 New layout"}},3000);break}
       pzSet(pz=>{if(PUZZLES[b.dataset.p])pz.boards[b.dataset.p]=PUZZLES[b.dataset.p].make()});break;
+    case "pzResetAll":
+      if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Tap again to reset all";setTimeout(()=>{if(b.isConnected){b.dataset.armed="";b.textContent="↺ Reset all puzzles"}},3000);break}
+      PZUI.reveal=false;pzSet(pz=>{pz.boards={};pz.ev=null});toastMsg("All puzzles reset.");break;
     case "pzReveal":PZUI.reveal=!PZUI.reveal;render();break;
     case "pzFlag":PZUI.flag=!PZUI.flag;render();break;
     case "pzTap":pzTap(b);break;
