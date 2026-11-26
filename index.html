@@ -460,6 +460,106 @@ body.in-combat{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .dl-sbar{display:flex;gap:2px;margin-top:2px}
 .dl-sbar button{flex:1;height:10px;border-radius:2px;background:var(--raised);padding:0}
 .dl-sbar button.on{background:var(--heal)}
+/* Puzzles */
+:root{--soil:#4a3322;--soil-up:#2a1d14;--vine:#4f8a3a;--vine-lit:#9be05a;--vine-gold:#e8e47a;--obsidian:#231818;--basalt:#4b4744;--lava1:#ffd23f;--lava2:#ff6a1a;--lava3:#c4251a;
+  --sl-r:#d8432f;--sl-y:#f2c230;--sl-b:#2f6fd8;--pz-violet:#8c6bd8}
+.pz-start{margin:14px auto 0;max-width:520px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:16px;border:1px dashed var(--pz-violet);border-radius:var(--r)}
+.btn.pz-go{background:linear-gradient(135deg,#6b4fc4,#3f7fd0);border-color:transparent;color:#fff}
+.pzsec{margin-top:18px;border:1px solid var(--pz-violet);border-radius:var(--r);padding:12px;background:linear-gradient(180deg,rgba(140,107,216,.14),rgba(20,17,14,0) 140px),var(--surface);display:flex;flex-direction:column;gap:12px;min-width:0}
+.pzsec.pl{margin-top:14px;max-width:560px;margin-inline:auto;width:100%}
+.pz-h{display:flex;align-items:center;gap:10px}
+.pz-h>div{flex:1;min-width:0}
+.pz-h h2{font-family:var(--f-display);font-weight:400;margin:0;font-size:1.5rem;color:#c9b6ff;line-height:1.1}
+.pz-h small{color:var(--muted)} .pz-h small b{color:var(--ink)}
+.pz-ic{font-size:1.6rem;width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;background:rgba(140,107,216,.22)}
+.pz-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px}
+.pz-card{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:var(--raised);border:1px solid var(--line);min-width:0}
+.pz-card.on{border-color:var(--pz-violet);box-shadow:0 0 0 1px var(--pz-violet)}
+.pz-card .pz-ic{width:38px;height:38px;font-size:1.3rem}
+.pz-card-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.pz-card-t b{font-size:.95rem} .pz-card-t small{color:var(--muted);font-size:.8rem}
+.pz-dmtools{display:flex;gap:8px;flex-wrap:wrap}
+.pz-dmtools .btn.on,.pz-tools .btn.on{border-color:var(--pz-violet);background:rgba(140,107,216,.25);color:#e2d8ff}
+.pz-board{display:flex;flex-direction:column;gap:8px;max-width:440px;width:100%;margin-inline:auto;position:relative}
+.pz-how{margin:0;color:var(--muted);font-size:.92rem}
+.pz-door{display:grid;gap:4px;font-size:.78rem;font-weight:800;text-align:center;letter-spacing:.02em}
+.pz-door span{white-space:nowrap;overflow:visible}
+.pz-door.top{color:var(--vine-gold)} .pz-door.bot{color:var(--temp)}
+.pz-done{position:absolute;inset:auto 0 40%;margin-inline:auto;width:max-content;padding:10px 20px;border-radius:999px;font-family:var(--f-display);font-size:1.6rem;color:#1b150e;background:linear-gradient(135deg,#ffe27a,#9be05a);box-shadow:0 8px 30px rgba(0,0,0,.5);pointer-events:none}
+.pz-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pz-burn{color:var(--lava2);font-weight:800}
+.pend{opacity:.55;transform:scale(.94)}
+/* Vine floor */
+.vgrid{display:grid;gap:4px;padding:6px;border-radius:12px;background:#1b130d;border:2px solid #5b4128}
+.vt{aspect-ratio:1;border-radius:8px;padding:0;position:relative;overflow:hidden;min-width:0}
+.vt.down{background:radial-gradient(circle at 30% 30%,#7a573a 0 6%,transparent 7%),radial-gradient(circle at 70% 65%,#6a4a30 0 5%,transparent 6%),radial-gradient(circle at 55% 25%,#5e432c 0 4%,transparent 5%),var(--soil);border:1px solid #6b4a2b}
+.vt.down.can{box-shadow:inset 0 0 0 2px #f0c050,0 0 12px rgba(240,192,80,.55);animation:pzpulse 1.6s ease-in-out infinite}
+.vt.up{background:radial-gradient(circle at 50% 50%,#3a2a1c,var(--soil-up) 70%);border:1px solid #3e2c1d}
+.vt.up.on{background:radial-gradient(circle at 50% 50%,#2f4a22,#1d2a14 75%);border-color:#4f8a3a}
+.vt.sol{outline:2px dashed var(--vine-gold);outline-offset:-3px}
+.vsvg{width:100%;height:100%;display:block}
+.vsvg .vs{stroke:var(--vine);stroke-width:15;stroke-linecap:round}
+.vsvg .vl{fill:#6fae48}
+.vsvg .vk{fill:#3d6e2b}
+.vsvg .vbud{fill:#9b3d7a} .vsvg .vthorn{stroke:#d9c2a0;stroke-width:3;stroke-linecap:round;fill:none}
+.vsvg.lit .vs{stroke:var(--vine-lit)} .vsvg.lit .vl{fill:#c6f27a} .vsvg.lit .vk{fill:#7cc743}
+.vgrid.solved .vsvg.lit .vs{stroke:var(--vine-gold)} .vgrid.solved .vt.on{box-shadow:0 0 14px rgba(232,228,122,.55)}
+.vsvg.ghost{opacity:.35} .vsvg.ghost .vs{stroke:var(--vine-gold)}
+/* Lava floor */
+.lgrid{display:grid;gap:4px;padding:6px;border-radius:12px;background:#120b0b;border:2px solid #5a2216}
+.lt{aspect-ratio:1;border-radius:7px;display:grid;place-items:center;padding:0;min-width:0;font-family:var(--f-num);font-size:1.15rem}
+.lt.hid{background:radial-gradient(circle at 70% 75%,rgba(255,106,26,.28),transparent 45%),radial-gradient(circle at 25% 30%,rgba(255,106,26,.16),transparent 40%),var(--obsidian);border:1px solid #3a2420}
+.lt.hid.can{box-shadow:inset 0 0 0 2px #ff9a3c,0 0 10px rgba(255,140,40,.45);animation:pzpulse 1.6s ease-in-out infinite}
+.lt.hid.secret{box-shadow:inset 0 0 0 3px rgba(255,60,30,.85)}
+.lt.safe{background:linear-gradient(160deg,#5a5652,var(--basalt));border:1px solid #6a6560}
+.lt.safe.start{box-shadow:inset 0 0 0 2px var(--temp)}
+.lt.safe b{font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.lt.lava{background:radial-gradient(circle at 50% 55%,var(--lava1),var(--lava2) 45%,var(--lava3) 85%);border:1px solid #ff8a3c;animation:pzlava 1.2s ease-in-out infinite alternate}
+.lgrid.solved .lt.safe{box-shadow:inset 0 0 0 1px var(--vine-gold)}
+/* Slime door */
+.slime-car{display:flex;flex-direction:column;gap:10px;padding:10px;border-radius:14px;background:linear-gradient(180deg,#1d2a1c,#18201a);border:2px solid #3f5a34}
+.sl-door{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;border-radius:10px;background:linear-gradient(180deg,#3b2c22,#2a2019);border:1px solid #5b4128}
+.sl-doorlbl{font-weight:800;color:var(--vine-gold);font-size:.85rem}
+.sl-seals{display:flex;gap:16px;justify-content:center}
+.seal{width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.45),transparent 40%),var(--sc);border:3px solid #c8a35a;box-shadow:0 0 16px var(--sc);font-size:1.6rem;color:#fff;padding:0}
+.seal:disabled{opacity:1;cursor:default}
+.seal.done{background:#2a2019;box-shadow:none;border-style:dashed;border-color:#6a5a40;color:var(--heal)}
+.sl-recipes{display:flex;flex-direction:column;gap:2px;font-size:.8rem;color:#e2d8ff;background:rgba(140,107,216,.2);border-radius:8px;padding:6px 10px}
+.sl-mid{display:grid;grid-template-columns:72px 1fr 72px;gap:8px;align-items:center}
+.sl-wall{display:flex;flex-direction:column;gap:8px;align-items:center}
+.drip{width:64px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:10px;background:#2a3326;border:1px solid #3f5a34;font-size:.75rem;font-weight:800;color:var(--ink)}
+.drip i{width:30px;height:38px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--dc);box-shadow:0 0 10px var(--dc);animation:pzdrip 2.4s ease-in-out infinite}
+.drip.r{--dc:var(--sl-r)} .drip.y{--dc:var(--sl-y)} .drip.b{--dc:var(--sl-b)}
+.drip:disabled{opacity:.45}
+.sl-basin-w{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.sl-basin{width:min(130px,100%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:6px solid #7a6a55;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.35),transparent 35%),var(--bc);box-shadow:inset 0 8px 18px rgba(0,0,0,.5),0 0 22px var(--bc);transition:background .3s}
+.sl-basin em{color:var(--faint);font-size:.85rem}
+.sl-drops{display:flex;gap:4px;min-height:12px}
+.sl-drops i{width:12px;height:12px;border-radius:50%}
+.sl-drops i.r{background:var(--sl-r)} .sl-drops i.y{background:var(--sl-y)} .sl-drops i.b{background:var(--sl-b)}
+.sl-weep{font-size:.72rem;color:#9fd38a;text-align:center}
+.sl-weep.fast{color:#d8ff6a;font-weight:800;animation:pzpulse 1s ease-in-out infinite}
+.sl-back{text-align:center;color:var(--temp);font-weight:800;font-size:.78rem}
+.slime-car.solved .sl-door{box-shadow:0 0 22px rgba(155,224,90,.5)}
+/* Players' waiting screen */
+.pz-wait{margin:18px auto 0;max-width:460px;text-align:center;padding:30px 18px;border-radius:16px;border:1px solid var(--pz-violet);background:radial-gradient(circle at 50% 0%,rgba(140,107,216,.35),transparent 60%),var(--surface)}
+.pz-wait h2{font-family:var(--f-display);font-weight:400;font-size:2rem;margin:8px 0 4px;color:#c9b6ff}
+.pz-wait p{color:var(--muted);margin:0}
+.pz-orb{font-size:2.6rem;width:84px;height:84px;margin:0 auto;display:grid;place-items:center;border-radius:50%;background:conic-gradient(from 0deg,#6b4fc4,#3f7fd0,#9be05a,#f2c230,#d8432f,#6b4fc4);animation:pzspin 6s linear infinite}
+.pz-dots i{font-style:normal;animation:pzdot 1.4s infinite} .pz-dots i:nth-child(2){animation-delay:.2s} .pz-dots i:nth-child(3){animation-delay:.4s}
+/* Shared flash for lava, wrong mixes and wins */
+.pzflash{position:fixed;left:50%;top:calc(90px + env(safe-area-inset-top,0px));transform:translate(-50%,-30px);opacity:0;z-index:60;max-width:min(92vw,520px);padding:14px 18px;border-radius:14px;font-weight:800;text-align:center;font-size:1.05rem;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.pzflash.on{opacity:1;transform:translate(-50%,0)}
+.pzflash.lava{background:linear-gradient(135deg,#ff6a1a,#c4251a);color:#fff}
+.pzflash.bad{background:linear-gradient(135deg,#6b4fc4,#3f7a2a);color:#fff}
+.pzflash.ok{background:linear-gradient(135deg,#3f7a2a,#9be05a);color:#10200a}
+.pzflash.win{background:linear-gradient(135deg,#ffe27a,#9be05a);color:#1b150e;font-size:1.2rem}
+@keyframes pzpulse{50%{filter:brightness(1.25)}}
+@keyframes pzlava{to{filter:brightness(1.2) saturate(1.2)}}
+@keyframes pzdrip{50%{transform:translateY(3px) scaleY(1.06)}}
+@keyframes pzspin{to{transform:rotate(360deg)}}
+@keyframes pzdot{0%,100%{opacity:.2}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.vt.can,.lt.can,.lt.lava,.drip i,.pz-orb,.pz-dots i,.sl-weep.fast{animation:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -647,7 +747,7 @@ function render(){
   document.getElementById("switch").dataset.mode=m;
   ["dm","player","camps"].forEach(k=>document.getElementById("tab-"+k).setAttribute("aria-selected",m===k));
   const C=(m==="dm"&&dmUnlocked())?dmCamp().combat:(isClient()?CL.combat:null);
-  document.body.classList.toggle("in-combat",!!(C&&C.active&&C.list.length));
+  document.body.classList.toggle("in-combat",!!(C&&C.active&&C.list.length)&&!(isClient()&&CL.puzzle.active));
   main.innerHTML=m==="dm"?renderDM():m==="player"?renderPlayer():renderCamps();
   renderTurnbar();
   if(m==="dm")afterRender();
@@ -741,6 +841,7 @@ function renderCamps(){
   }
   const ps=CL.camp.players;
   let h=`<div class="backrow"><button class="linkbtn" data-act="backJoin">‹ My campaigns</button></div>`+liveBanner();
+  if(CL.puzzle&&CL.puzzle.active)return h+puzzleView(CL.puzzle);
   if(CL.status==="ok"||ps.length){
     h+=ps.length?partySummary(ps,false)+`<div class="grid">`+ps.map(card).join("")+`</div>`
       :`<div class="empty"><h2>No heroes yet</h2><p>Add your character and it appears on the DM's screen.</p></div>`;
@@ -1812,7 +1913,7 @@ const tb=document.getElementById("turnbar");
 function renderTurnbar(){
   const m=S.core.mode,dm=m==="dm"&&dmUnlocked(),cl=isClient();
   const C=dm?dmCamp().combat:cl?CL.combat:null;
-  if(!C||!C.active||!C.list.length){tb.hidden=true;return}
+  if(!C||!C.active||!C.list.length||(cl&&CL.puzzle.active)){tb.hidden=true;return}
   tb.hidden=false;
   const cur=combatants().find(x=>x.e.id===C.cur);
   if(cl){tb.innerHTML=`<span></span><div class="now"><small>Round ${C.round}</small><b>${cur?esc(cur.p.name)+"'s turn":"Waiting for the DM"}</b></div><span></span>`;return}
@@ -1924,6 +2025,269 @@ function removeCombatant(id){
   commit(campKey());
 }
 
+/* ---------- Puzzles: the DM starts one and every player's screen switches to it. Any tap is sent to the DM's
+   device, applied there, and shared with everyone, so the whole table sees the same board. ---------- */
+const rint=n=>Math.floor(Math.random()*n),rpick=a=>a[rint(a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rint(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function pzOf(c){if(!c.puzzle||typeof c.puzzle!=="object")c.puzzle={active:false,cur:null,boards:{},ev:null,evn:0};if(!c.puzzle.boards)c.puzzle.boards={};return c.puzzle}
+const PZUI={reveal:false,flag:false};
+const PZSEEN={},PZIDS=new Set();
+
+/* Carriage 14: the vine floor. Face-down tiles; turn one over, then rotate it. Grow a vine from the back door to the front door. */
+const VW=5,VH=10,VSH={I:5,L:3,T:7,X:15,D:1};
+const vrot=(m,r)=>{for(let i=0;i<(r&3);i++)m=((m<<1)|(m>>3))&15;return m};
+const VDIR=[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]];
+const vopp=b=>b===1?4:b===4?1:b===2?8:2;
+function newVine(){
+  const ec=rint(VW),xc=rint(VW),path=[];let x=ec;
+  for(let y=VH-1;y>=0;y--){
+    const t=y===0?xc:(Math.random()<.3?x:rint(VW)),st=t>x?1:-1;
+    path.push(y*VW+x);while(x!==t){x+=st;path.push(y*VW+x)}
+  }
+  const tiles=Array.from({length:VW*VH},()=>{const s=rpick(["I","I","I","L","L","L","L","T","T","D","X"]);return {s,r:rint(4),up:false}});
+  const dirTo=(a,b)=>{const ax=a%VW,ay=(a/VW)|0,bx=b%VW,by=(b/VW)|0;return by<ay?1:bx>ax?2:by>ay?4:8};
+  path.forEach((ix,i)=>{
+    const need=(i===0?4:dirTo(ix,path[i-1]))|(i===path.length-1?1:dirTo(ix,path[i+1]));
+    let s=need===5||need===10?"I":"L";
+    if(s==="L"&&Math.random()<.2)s="T";
+    const ok=[0,1,2,3].filter(r=>(vrot(VSH[s],r)&need)===need);
+    tiles[ix]={s,r:rint(4),up:false,sr:rpick(ok)};
+  });
+  return {W:VW,H:VH,ec,xc,tiles,path,solved:false};
+}
+function vineLinks(b){
+  const start=(b.H-1)*b.W+b.ec,on=new Set(),t=b.tiles,m=i=>vrot(VSH[t[i].s],t[i].r);
+  if(!t[start].up||!(m(start)&4))return on;
+  const q=[start];on.add(start);
+  while(q.length){const i=q.shift(),x=i%b.W,y=(i/b.W)|0,mi=m(i);
+    for(const[dx,dy,bit]of VDIR){if(!(mi&bit))continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=b.W||ny>=b.H)continue;
+      const j=ny*b.W+nx;if(on.has(j)||!t[j].up||!(m(j)&vopp(bit)))continue;on.add(j);q.push(j)}}
+  return on;
+}
+function vineCan(W,H,ec,up,i){
+  if(up(i))return false;if(i===(H-1)*W+ec)return true;
+  const x=i%W,y=(i/W)|0;return VDIR.some(([dx,dy])=>{const nx=x+dx,ny=y+dy;return nx>=0&&ny>=0&&nx<W&&ny<H&&up(ny*W+nx)});
+}
+function actVine(b,a,emit){
+  if(b.solved||a.k!=="tap")return;
+  const i=a.i|0,t=b.tiles[i];if(!t)return;
+  if(!t.up){if(!vineCan(b.W,b.H,b.ec,j=>b.tiles[j].up,i))return;t.up=true}
+  else t.r=(t.r+1)&3;
+  const on=vineLinks(b),ex=b.xc;
+  if(on.has(ex)&&(vrot(VSH[b.tiles[ex].s],b.tiles[ex].r)&1)){b.solved=true;emit({k:"win",msg:"🌿 The vines reach the front door! It creaks open."})}
+}
+function pubVine(b){const on=vineLinks(b);return {W:b.W,H:b.H,ec:b.ec,xc:b.xc,solved:b.solved,t:b.tiles.map(t=>t.up?[t.s,t.r]:0),on:[...on]}}
+
+/* Carriage 12: the lava floor. Step on tiles next to safe ground; numbers count the lava around a stone. */
+const LW=6,LH=10,LN=14;
+const L8=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]];
+function newLava(){
+  for(let tries=0;tries<500;tries++){
+    const ec=rint(LW),xc=rint(LW),start=(LH-1)*LW+ec,exit=xc;
+    const safe=new Set([exit]);
+    for(const[dx,dy]of[[0,0],...L8]){const x=ec+dx,y=LH-1+dy;if(x>=0&&x<LW&&y>=0&&y<LH)safe.add(y*LW+x)}
+    const pool=shuffle([...Array(LW*LH).keys()].filter(i=>!safe.has(i))),lava=new Set(pool.slice(0,LN));
+    const seen=new Set([start]),q=[start];
+    while(q.length){const i=q.shift(),x=i%LW,y=(i/LW)|0;for(const[dx,dy]of L8){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=LW||ny>=LH)continue;const j=ny*LW+nx;if(lava.has(j)||seen.has(j))continue;seen.add(j);q.push(j)}}
+    if(!seen.has(exit))continue;
+    const tiles=Array.from({length:LW*LH},(_,i)=>{const x=i%LW,y=(i/LW)|0;let n=0;for(const[dx,dy]of L8){const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<LW&&ny<LH&&lava.has(ny*LW+nx))n++}return {lava:lava.has(i),n,up:false,flag:false}});
+    const b={W:LW,H:LH,ec,xc,tiles,solved:false,hits:0};
+    lavaOpen(b,start);return b;
+  }
+}
+function lavaOpen(b,i){
+  const q=[i];
+  while(q.length){const k=q.shift(),t=b.tiles[k];if(t.up)continue;t.up=true;t.flag=false;
+    if(t.n===0&&!t.lava){const x=k%b.W,y=(k/b.W)|0;for(const[dx,dy]of L8){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=b.W||ny>=b.H)continue;const j=ny*b.W+nx;if(!b.tiles[j].up&&!b.tiles[j].lava)q.push(j)}}}
+}
+function lavaCan(W,H,safeUp,i){const x=i%W,y=(i/W)|0;return L8.some(([dx,dy])=>{const nx=x+dx,ny=y+dy;return nx>=0&&ny>=0&&nx<W&&ny<H&&safeUp(ny*W+nx)})}
+function actLava(b,a,emit){
+  if(b.solved)return;
+  const i=a.i|0,t=b.tiles[i];if(!t||t.up)return;
+  if(a.k==="flag"){t.flag=!t.flag;return}
+  if(a.k!=="tap"||t.flag||!lavaCan(b.W,b.H,j=>b.tiles[j].up&&!b.tiles[j].lava,i))return;
+  if(t.lava){t.up=true;b.hits++;emit({k:"lava"});return}
+  lavaOpen(b,i);
+  if(b.tiles[b.xc].up){b.solved=true;emit({k:"win",msg:"🚪 You reach the front door and leave the lava behind!"})}
+}
+function pubLava(b){return {W:b.W,H:b.H,ec:b.ec,xc:b.xc,solved:b.solved,hits:b.hits,t:b.tiles.map(t=>t.up?(t.lava?"L":t.n):(t.flag?"F":null))}}
+
+/* Carriage 10: the slime door. Drip red, yellow and blue slime from the weeping walls into the basin and pour the right colour on each seal. */
+const SLIME_POOL=[[1,1,0],[0,1,1],[1,0,1],[2,1,0],[1,2,0],[0,2,1],[0,1,2],[2,0,1],[1,0,2],[1,1,1]];
+const SL_MAX=6,SLNAME={r:"red",y:"yellow",b:"blue"};
+function ryb2rgb(r,y,b){
+  const C=[[1,1,1],[1,0,0],[1,1,0],[1,.5,0],[.163,.373,.6],[.5,0,.5],[0,.66,.2],[.2,.094,0]];
+  const out=[0,1,2].map(ch=>{
+    const v=(i)=>C[i][ch],l=(a,c,t)=>a+(c-a)*t;
+    const x0=l(l(v(0),v(1),r),l(v(2),v(3),r),y),x1=l(l(v(4),v(5),r),l(v(6),v(7),r),y);
+    return Math.round(l(x0,x1,b)*255);
+  });
+  return `rgb(${out.join(",")})`;
+}
+function mixRGB(c){const m=Math.max(c[0],c[1],c[2]);return m?ryb2rgb(c[0]/m,c[1]/m,c[2]/m):null}
+function ratioKey(c){const g=(a,b)=>b?g(b,a%b):a,d=c.reduce((a,x)=>g(a,x),0)||1;return c.map(x=>x/d).join(":")}
+function newSlime(){
+  const easy=shuffle(SLIME_POOL.slice(0,3)),hard=shuffle(SLIME_POOL.slice(3));
+  return {basin:[0,0,0],seals:shuffle([easy[0],hard[0],hard[1]]).map(t=>({t,done:false})),solved:false,wrong:0};
+}
+function actSlime(b,a,emit){
+  if(b.solved)return;
+  const tot=b.basin[0]+b.basin[1]+b.basin[2];
+  if(a.k==="add"){const k="ryb".indexOf(a.c);if(k<0||tot>=SL_MAX)return;b.basin[k]++;return}
+  if(a.k==="empty"){b.basin=[0,0,0];return}
+  if(a.k==="pour"){
+    const s=b.seals[a.i|0];if(!s||s.done||!tot)return;
+    if(ratioKey(b.basin)===ratioKey(s.t)){s.done=true;b.basin=[0,0,0];
+      if(b.seals.every(x=>x.done)){b.solved=true;emit({k:"win",msg:"🚪 The last seal melts away and the door swings open!"})}
+      else emit({k:"ok",msg:"✨ The slime matches! A seal dissolves."});
+    }else{b.basin=[0,0,0];b.wrong++;emit({k:"bad",msg:"🫧 Wrong colour! The door spits the slime back and the walls weep faster."})}
+  }
+}
+function pubSlime(b){return {basin:b.basin,rgb:mixRGB(b.basin),seals:b.seals.map(s=>({rgb:mixRGB(s.t),done:s.done})),solved:b.solved,wrong:b.wrong}}
+const recipe=t=>t.map((n,k)=>n?`${n} ${SLNAME["ryb"[k]]}`:"").filter(Boolean).join(" + ");
+
+const PUZZLES={
+  vine:{name:"Carriage 14 · Vine floor",sub:"Earth carriage",icon:"🌿",make:newVine,act:actVine,pub:pubVine,
+    how:"Tap a glowing tile to turn it over, then tap it again to rotate it. Grow one vine from the back door to the front door. You can only turn over tiles next to ones you've already turned."},
+  lava:{name:"Carriage 12 · Lava floor",sub:"Fire carriage",icon:"🔥",make:newLava,act:actLava,pub:pubLava,
+    how:"Tap a stone next to safe ground to step on it. Each number shows how many lava tiles touch that stone. Switch on 🚩 Mark to flag tiles you think are lava. Reach the front door."},
+  slime:{name:"Carriage 10 · Slime door",sub:"Weeping walls",icon:"🧪",make:newSlime,act:actSlime,pub:pubSlime,
+    how:"Tap the weeping walls to drip slime into the basin, up to 6 drops. When the basin matches a seal's colour, tap the seal to pour it on. Wrong colours make the walls weep faster."}
+};
+const AVERNUS_PZ=["vine","lava","slime"];
+
+/* DM side: state lives in the campaign and is shared without its hidden answers */
+function pzBoard(pz,id){if(!pz.boards[id]&&PUZZLES[id])pz.boards[id]=PUZZLES[id].make();return pz.boards[id]}
+function pzApply(c,a,by){
+  const pz=pzOf(c);if(!pz.active||!pz.cur||!a||a.p!==pz.cur)return false;
+  const b=pzBoard(pz,pz.cur),before=JSON.stringify(b);let ev=null;
+  PUZZLES[pz.cur].act(b,a,e=>{ev=e});
+  if(ev)pz.ev=Object.assign(ev,{n:++pz.evn,by,p:pz.cur});
+  return ev||JSON.stringify(b)!==before;
+}
+function publicPuzzle(c){
+  const pz=pzOf(c);if(!pz.active)return {active:false};
+  const out={active:true,cur:pz.cur,ev:pz.ev};
+  if(pz.cur&&PUZZLES[pz.cur])out.board=PUZZLES[pz.cur].pub(pzBoard(pz,pz.cur));
+  return out;
+}
+function pzSet(fn){const c=dmCamp(),pz=pzOf(c);fn(pz,c);commit(campKey());render()}
+function pzSend(a){
+  if(isClient()){
+    if(!CL.puzzle||!CL.puzzle.active)return;
+    a.p=CL.puzzle.cur;pubOn(CL.clients,TOPIC(CL.code)+"/up",{t:"pz",a,by:CL.me,id:uid()+uid()});
+    if(!CL.clients.some(c=>c.connected))toastMsg("Not connected to the DM right now.");
+    return;
+  }
+  const c=dmCamp(),pz=pzOf(c);a.p=pz.cur;
+  if(pzApply(c,a,"dm")){commit(campKey());render();pzCheckEv(campKey(),pz.ev,true)}
+}
+function pzCheckEv(key,ev,mine){
+  if(!ev)return;const seen=PZSEEN[key]||0;
+  if(ev.n<=seen)return;PZSEEN[key]=ev.n;pzFlash(ev,mine);
+}
+function pzFlash(ev,mine){
+  const dm=S.core.mode==="dm";
+  const msg=ev.k==="lava"?(dm?"🔥 Lava! Whoever stepped there takes 2d6 fire damage.":mine?"🔥 You stepped on lava! Take 2d6 fire damage.":"🔥 Lava! Someone's been burned: 2d6 fire damage.")
+    :ev.msg||"";
+  if(!msg)return;
+  let el=document.getElementById("pzflash");
+  if(!el){el=document.createElement("div");el.id="pzflash";el.setAttribute("role","status");document.body.appendChild(el)}
+  el.className="pzflash "+ev.k;el.textContent=msg;
+  void el.offsetWidth;el.classList.add("on");
+  clearTimeout(pzFlash.t);pzFlash.t=setTimeout(()=>el.classList.remove("on"),ev.k==="win"?4200:3000);
+}
+
+/* Rendering, shared by the DM and players. `pub` is what players see; `full` is the DM's board with the answers. */
+function vineSVG(s,r,cls){
+  const m=vrot(VSH[s],r),arm=[[50,0],[100,50],[50,100],[0,50]],leaf=[[38,24,-35],[76,38,55],[62,76,145],[24,62,235]];
+  let g="";
+  [1,2,4,8].forEach((bit,k)=>{if(m&bit){g+=`<line x1="50" y1="50" x2="${arm[k][0]}" y2="${arm[k][1]}" class="vs"/>`;
+    g+=`<ellipse cx="${leaf[k][0]}" cy="${leaf[k][1]}" rx="9" ry="4.5" class="vl" transform="rotate(${leaf[k][2]} ${leaf[k][0]} ${leaf[k][1]})"/>`}});
+  g+=s==="D"?`<circle cx="50" cy="50" r="11" class="vbud"/><path d="M50 39 L46 30 M50 39 L54 30" class="vthorn"/>`:`<circle cx="50" cy="50" r="9" class="vk"/>`;
+  return `<svg viewBox="0 0 100 100" class="vsvg ${cls||""}" aria-hidden="true">${g}</svg>`;
+}
+function doorRow(W,col,label,cls){return `<div class="pz-door ${cls}" style="grid-template-columns:repeat(${W},1fr)">${Array.from({length:W},(_,x)=>`<span>${x===col?label:""}</span>`).join("")}</div>`}
+function vineHTML(p,full){
+  const on=new Set(p.on||[]),up=i=>!!p.t[i],show=full&&PZUI.reveal,path=show?new Set(full.path):null;
+  let h=doorRow(p.W,p.xc,"🚪 Front door","top")+`<div class="vgrid${p.solved?" solved":""}" style="grid-template-columns:repeat(${p.W},1fr)">`;
+  p.t.forEach((t,i)=>{
+    if(t){h+=`<button class="vt up${on.has(i)?" on":""}${path&&path.has(i)?" sol":""}" data-act="pzTap" data-i="${i}" aria-label="Rotate tile">${vineSVG(t[0],t[1],on.has(i)?"lit":"")}</button>`;return}
+    const can=!p.solved&&vineCan(p.W,p.H,p.ec,up,i);
+    const ghost=path&&path.has(i)?vineSVG(full.tiles[i].s,full.tiles[i].sr,"ghost"):"";
+    h+=`<button class="vt down${can?" can":""}${path&&path.has(i)?" sol":""}" data-act="pzTap" data-i="${i}" aria-label="${can?"Turn over":"Face-down"} tile">${ghost}</button>`;
+  });
+  return h+`</div>`+doorRow(p.W,p.ec,"⬆ Back door","bot");
+}
+const LCOL=["","#7fb2ff","#8bd48b","#ffcf5a","#ff9a50","#ff6a5d","#ff5dc8","#d0d0d0","#ffffff"];
+function lavaHTML(p,full){
+  const safeUp=i=>p.t[i]!=null&&p.t[i]!=="L"&&p.t[i]!=="F",show=full&&PZUI.reveal;
+  let h=doorRow(p.W,p.xc,"🚪 Front door","top")+`<div class="lgrid${p.solved?" solved":""}" style="grid-template-columns:repeat(${p.W},1fr)">`;
+  p.t.forEach((t,i)=>{
+    if(t==="L"){h+=`<div class="lt lava"><span>🔥</span></div>`;return}
+    if(t!=null&&t!=="F"){h+=`<div class="lt safe${i===(p.H-1)*p.W+p.ec?" start":""}">${t?`<b style="color:${LCOL[t]}">${t}</b>`:""}</div>`;return}
+    const can=!p.solved&&lavaCan(p.W,p.H,safeUp,i),secret=show&&full.tiles[i].lava;
+    h+=`<button class="lt hid${can?" can":""}${secret?" secret":""}" data-act="pzTap" data-i="${i}" aria-label="${t==="F"?"Flagged tile":can?"Step here":"Unknown tile"}">${t==="F"?"🚩":""}</button>`;
+  });
+  return h+`</div>`+doorRow(p.W,p.ec,"⬆ Back door","bot")+
+    `<div class="pz-tools"><button class="btn${PZUI.flag?" on":""}" data-act="pzFlag" aria-pressed="${PZUI.flag}">🚩 Mark ${PZUI.flag?"on":"off"}</button>${p.hits?`<span class="pz-burn">🔥 Burned ${p.hits}×</span>`:""}</div>`;
+}
+function slimeHTML(p,full){
+  const tot=p.basin[0]+p.basin[1]+p.basin[2],show=full&&PZUI.reveal;
+  const drip=(c,label)=>`<button class="drip ${c}" data-act="pzAdd" data-c="${c}"${tot>=SL_MAX||p.solved?" disabled":""} aria-label="Drip ${label} slime"><i></i><span>${label}</span></button>`;
+  return `<div class="slime-car${p.solved?" solved":""}">
+    <div class="sl-door"><span class="sl-doorlbl">🚪 Front door</span><div class="sl-seals">${p.seals.map((s,i)=>`<button class="seal${s.done?" done":""}" data-act="pzPour" data-i="${i}" style="--sc:${s.rgb}"${s.done||!tot?" disabled":""} aria-label="Pour on seal ${i+1}">${s.done?"✓":""}</button>`).join("")}</div>
+      ${show?`<div class="sl-recipes">${full.seals.map((s,i)=>`<span>Seal ${i+1}: ${recipe(s.t)}</span>`).join("")}</div>`:""}</div>
+    <div class="sl-mid">
+      <div class="sl-wall">${drip("r","Red")}${drip("y","Yellow")}</div>
+      <div class="sl-basin-w"><div class="sl-basin" style="--bc:${p.rgb||"transparent"}">${tot?"":"<em>empty</em>"}</div>
+        <div class="sl-drops">${["r","y","b"].map((c,k)=>Array.from({length:p.basin[k]},()=>`<i class="${c}"></i>`).join("")).join("")}</div>
+        <button class="btn" data-act="pzEmpty"${tot&&!p.solved?"":" disabled"}>Empty basin</button></div>
+      <div class="sl-wall">${drip("b","Blue")}<div class="sl-weep${p.wrong?" fast":""}" title="Weeping walls">${p.wrong?`Weeping ×${p.wrong+1}`:"Weeping"}</div></div>
+    </div>
+    <div class="sl-back">⬆ Back door</div></div>`;
+}
+const PZDRAW={vine:vineHTML,lava:lavaHTML,slime:slimeHTML};
+function pzBoardHTML(id,pub,full){
+  const P=PUZZLES[id];if(!P||!pub)return "";
+  return `<div class="pz-board pz-${id}"><p class="pz-how">${P.how}</p>${PZDRAW[id](pub,full)}${pub.solved?`<div class="pz-done">Solved!</div>`:""}</div>`;
+}
+/* What players see in My campaigns while a puzzle is running */
+function puzzleView(ppz){
+  if(!ppz.cur||!PUZZLES[ppz.cur])return `<section class="pz-wait"><div class="pz-orb">🧩</div><h2>Puzzle time</h2><p>Waiting for the Dungeon Master's instructions<span class="pz-dots"><i>.</i><i>.</i><i>.</i></span></p></section>`;
+  const P=PUZZLES[ppz.cur];
+  return `<section class="pzsec pl"><div class="pz-h"><span class="pz-ic">${P.icon}</span><div><h2>${esc(P.name)}</h2><small>${esc(P.sub)}</small></div></div>${pzBoardHTML(ppz.cur,ppz.board,null)}</section>`;
+}
+/* The Dungeon Master's puzzle section, under combat */
+function puzzleSection(){
+  const c=dmCamp(),pz=pzOf(c),av=isAvernus(),ids=av?AVERNUS_PZ:[];
+  if(!pz.active)return `<div class="pz-start"><button class="btn pz-go" data-act="pzStart">🧩 Start puzzle</button><p class="hint" style="margin:0">Switches every player's screen to a puzzle view. ${av?"Then pick which carriage puzzle they see.":"They'll see “Waiting for the Dungeon Master” while you describe the puzzle."}</p></div>`;
+  const cur=pz.cur&&PUZZLES[pz.cur];
+  let h=`<section class="pzsec" id="puzzle"><div class="pz-h"><span class="pz-ic">🧩</span><div><h2>Puzzle</h2><small>Players see: <b>${cur?esc(cur.name):"Waiting for the Dungeon Master"}</b></small></div><button class="btn danger" data-act="pzEnd">End puzzle</button></div>`;
+  if(ids.length){
+    h+=`<div class="pz-list">${ids.map(id=>{const P=PUZZLES[id],b=pz.boards[id],showing=pz.cur===id;
+      return `<div class="pz-card${showing?" on":""}"><span class="pz-ic">${P.icon}</span><div class="pz-card-t"><b>${esc(P.name)}</b><small>${b?(b.solved?"✓ Solved":"In progress"):"Not started"}</small></div>
+        ${showing?`<button class="btn" data-act="pzHide">Hide</button>`:`<button class="btn gold" data-act="pzShow" data-p="${id}">Show</button>`}</div>`}).join("")}</div>`;
+  }else h+=`<p class="hint" style="margin:8px 0 0">This campaign has no ready-made puzzles yet. Players see “Waiting for the Dungeon Master” until you end the puzzle.</p>`;
+  if(cur){
+    const full=pzBoard(pz,pz.cur);
+    h+=`<div class="pz-dmtools"><button class="btn${PZUI.reveal?" on":""}" data-act="pzReveal" aria-pressed="${PZUI.reveal}">👁 ${pz.cur==="lava"?"Show lava":pz.cur==="slime"?"Show recipes":"Show solution"} (only you)</button><button class="btn" data-act="pzNew" data-p="${pz.cur}">🎲 New layout</button></div>`;
+    h+=pzBoardHTML(pz.cur,PUZZLES[pz.cur].pub(full),full);
+  }
+  return h+`</section>`;
+}
+function pzTap(el){
+  const i=+el.dataset.i,ppz=isClient()?CL.puzzle:publicPuzzle(dmCamp()),p=ppz&&ppz.board;if(!p||p.solved)return;
+  if(ppz.cur==="vine"&&!p.t[i]&&!vineCan(p.W,p.H,p.ec,j=>!!p.t[j],i)){toastMsg("Turn over a tile next to one that's already turned, starting at the back door.");return}
+  if(ppz.cur==="lava"){
+    const t=p.t[i];if(t!=null&&t!=="F")return;
+    if(PZUI.flag){el.classList.add("pend");pzSend({k:"flag",i});return}
+    if(t==="F"){toastMsg("That tile is flagged. Switch on 🚩 Mark and tap it to remove the flag.");return}
+    if(!lavaCan(p.W,p.H,j=>p.t[j]!=null&&p.t[j]!=="L"&&p.t[j]!=="F",i)){toastMsg("Step on a tile next to safe ground.");return}
+  }
+  el.classList.add("pend");pzSend({k:"tap",i});
+}
+
 /* ---------- Toast + rolls ---------- */
 
 /* ---------- Live campaigns. The DM's device publishes the party through public MQTT relays and players
@@ -1999,7 +2363,7 @@ function publicState(){
   const ids=new Set(c.players.map(p=>p.id));
   const list=C.list.filter(e=>e.kind!=="p"||ids.has(e.ref)).map(e=>e.kind==="p"?{id:e.id,kind:"p",ref:e.ref,init:e.init}
     :{id:e.id,kind:"m",name:e.name,init:e.init,dex:e.dex||0,conds:e.conds||[],dead:e.hp<=0,hidden:true});
-  return {t:"state",camp:{id:H.campId,name:meta.name,players:c.players},combat:{active:!!C.active,round:C.round,cur:C.cur,list}};
+  return {t:"state",camp:{id:H.campId,name:meta.name,players:c.players},combat:{active:!!C.active,round:C.round,cur:C.cur,list},puzzle:publicPuzzle(c)};
 }
 let bTimer,kTimer;
 function scheduleBroadcast(){clearTimeout(bTimer);bTimer=setTimeout(broadcast,120)}
@@ -2012,6 +2376,14 @@ async function backup(){
     pubOn(H.clients,TOPIC(meta.code)+"/dm",Object.assign({t:"dm",salt:meta.salt,ver:meta.ver},box),true)}catch(e){}
 }
 function hostData(d){
+  if(d&&d.t==="pz"&&d.a&&typeof d.a==="object"){
+    const c=S.camps[H.campId];if(!c)return;
+    // Each tap arrives once through each relay: apply it only once
+    if(d.id){if(PZIDS.has(d.id))return;PZIDS.add(d.id);if(PZIDS.size>400)PZIDS.delete(PZIDS.values().next().value)}
+    const before=pzOf(c).evn;
+    if(pzApply(c,d.a,String(d.by||"?").slice(0,40))){commit("camp_"+H.campId);remoteTick=true;render();const pz=pzOf(c);if(pz.ev&&pz.evn>before&&S.core.mode==="dm")pzFlash(pz.ev,false)}
+    return;
+  }
   if(!d||d.t!=="players"||!Array.isArray(d.list))return;
   const c=S.camps[H.campId];if(!c)return;
   d.list.forEach(np=>{
@@ -2023,12 +2395,12 @@ function hostData(d){
   commit("camp_"+H.campId);remoteTick=true;render();
 }
 /* Player side */
-const CL={code:null,clients:[],camp:{id:"live",name:"",players:[]},combat:blankCombat(),snap:{},status:"",lastRx:0,me:"p_"+uid()+uid(),hi:null,findT:null};
+const CL={code:null,clients:[],puzzle:{active:false},pzPrev:null,camp:{id:"live",name:"",players:[]},combat:blankCombat(),snap:{},status:"",lastRx:0,me:"p_"+uid()+uid(),hi:null,findT:null};
 function openJoin(code){
   if(!LIVE_OK)return;
   if(CL.code===code&&CL.clients.length)return;
   closeJoin();
-  CL.code=code;CL.camp={id:"live",name:"",players:[]};CL.combat=blankCombat();CL.snap={};CL.lastRx=0;CL.status="connecting";
+  CL.code=code;CL.camp={id:"live",name:"",players:[]};CL.combat=blankCombat();CL.puzzle={active:false};CL.pzPrev=null;CL.snap={};CL.lastRx=0;CL.status="connecting";
   const T=TOPIC(code);
   const hi=need=>pubOn(CL.clients,T+"/hi",{id:CL.me,need:!!need});
   loadMqtt().then(()=>{
@@ -2062,8 +2434,16 @@ function clientData(d){
   CL.camp.players=d.camp.players.map(np=>{const o=cur.get(np.id);if(o){for(const k in o)if(!(k in np))delete o[k];return Object.assign(o,np)}return np});
   CL.snap={};CL.camp.players.forEach(p=>CL.snap[p.id]=JSON.stringify(p));
   CL.combat=Object.assign(blankCombat(),d.combat||{});
+  // A puzzle switches the player's screen to it, and back again when the DM ends it
+  const wasPz=!!CL.puzzle.active;CL.puzzle=d.puzzle&&typeof d.puzzle==="object"?d.puzzle:{active:false};const nowPz=!!CL.puzzle.active;
+  if(nowPz&&!wasPz&&S.core.mode!=="camps"&&S.core.activeJoin===CL.code){CL.pzPrev=S.core.mode;S.core.mode="camps"}
+  if(!nowPz&&wasPz&&CL.pzPrev){S.core.mode=CL.pzPrev;CL.pzPrev=null}
   clearTimeout(CL.findT);
-  const was=CL.status;CL.status="ok";remoteTick=!firstState&&was==="ok";render();
+  const was=CL.status;CL.status="ok";remoteTick=!firstState&&was==="ok"&&wasPz===nowPz;render();
+  if(nowPz&&!wasPz&&!firstState)window.scrollTo(0,0);
+  const evk="cl_"+CL.code,ev=CL.puzzle.ev;
+  if(firstState||PZSEEN[evk]==null)PZSEEN[evk]=ev?ev.n:0;  // don't replay old events when joining
+  else if(ev)pzCheckEv(evk,ev,ev.by===CL.me);
 }
 function sendChanges(){
   if(!CL.code||!CL.clients.some(c=>c.connected))return;
@@ -2243,7 +2623,7 @@ function renderCampHome(){
     const fight=c.combat&&c.combat.active,live=H.campId===m.id&&H.status==="ok",locked=!KEYS[m.id],listening=wantListen&&micCamp===m.id;
     h+=`<button class="dl-block" data-act="dlOpen" data-camp="${m.id}">
       <div class="dl-block-top"><span class="dl-block-name">${esc(m.name)}</span>${locked?`<span class="dl-lockic" title="Locked">🔒</span>`:""}</div>
-      <div class="dl-block-badges">${fight?`<span class="dl-badge red">⚔️ In combat</span>`:""}${listening?`<span class="dl-badge red">🎙️ Listening</span>`:""}${live?`<span class="dl-badge green">Live table</span>`:""}<span class="dl-badge">Code <b class="num">${esc(m.code)}</b></span></div>
+      <div class="dl-block-badges">${fight?`<span class="dl-badge red">⚔️ In combat</span>`:""}${c.puzzle&&c.puzzle.active?`<span class="dl-badge">🧩 Puzzle</span>`:""}${listening?`<span class="dl-badge red">🎙️ Listening</span>`:""}${live?`<span class="dl-badge green">Live table</span>`:""}<span class="dl-badge">Code <b class="num">${esc(m.code)}</b></span></div>
       <div class="dl-block-stats"><span><b class="num">${ps.length}</b> heroes</span>${ps.length?`<span>HP <b class="num">${hp}/${mx}</b></span>`:""}${down?`<span style="color:var(--blood)"><b class="num">${down}</b> down</span>`:""}<span>Session <b class="num">${L.sessionNo||1}</b></span></div>
       ${ps.length?`<div class="dl-block-party">${ps.slice(0,6).map(p=>`<span class="dl-mini-hp" title="${esc(p.name)} ${p.hp}/${p.max}"><i style="width:${clamp(p.hp/Math.max(1,p.max)*100,0,100)}%;background:${p.hp/Math.max(1,p.max)>.5?"var(--heal)":p.hp/Math.max(1,p.max)>.25?"var(--warn)":"var(--blood)"}"></i><em>${esc(p.name)}</em></span>`).join("")}</div>`:""}
       <div class="dl-block-last">${j?`Last time: <b>${esc(j.title)}</b>`:`<span style="color:var(--faint)">No sessions logged yet</span>`}</div>
@@ -2258,7 +2638,7 @@ function dmLiveView(){
   let h=`<div class="bar dl-bar"><button class="btn" data-act="dlHome">← Campaigns</button><h2 class="dl-title">${esc(meta.name)}</h2>
     <button class="btn codechip ${H.status==="ok"?"on":""}" data-act="codeInfo">Code <b class="num">${esc(meta.code)}</b></button>
     <button class="btn" data-act="campEdit">Settings</button>${LIVE_OK?`<button class="btn" data-act="importP">Import player</button>`:""}<button class="btn gold" data-act="add">+ Player</button></div>`;
-  h+=`<nav class="dl-tabs">${[["party","Party"+(cp.combat.active?" ⚔️":"")],["npcs","NPCs"],["timeline","Timeline"],["journey","Journey"],["items","🎲 Items"],["setup","Live setup"]].map(([k,l])=>`<button class="${tk===k?"on":""}" data-act="dlTab" data-k="${k}">${l}</button>`).join("")}</nav>`;
+  h+=`<nav class="dl-tabs">${[["party","Party"+(cp.combat.active?" ⚔️":"")+(pzOf(cp).active?" 🧩":"")],["npcs","NPCs"],["timeline","Timeline"],["journey","Journey"],["items","🎲 Items"],["setup","Live setup"]].map(([k,l])=>`<button class="${tk===k?"on":""}" data-act="dlTab" data-k="${k}">${l}</button>`).join("")}</nav>`;
   if(L.fight&&!cp.combat.active)h+=`<div class="dl-fight"><span>⚔️ <b>Fight detected</b>${L.fight.monsters&&L.fight.monsters.length?": "+esc(L.fight.monsters.map(m=>m.name+(m.count>1?" ×"+m.count:"")).join(", ")):""}</span><span class="dl-fight-acts"><button class="btn gold" data-act="dlFight">Start combat</button><button class="btn ghost" data-act="dlFightNo">Dismiss</button></span></div>`;
   if(L.fightEnd&&cp.combat.active)h+=`<div class="dl-fight"><span>🏳️ Sounds like the fight is over.</span><span class="dl-fight-acts"><button class="btn gold" data-act="dlFightEnd">End combat</button><button class="btn ghost" data-act="dlFightEndNo">Not yet</button></span></div>`;
   h+=`<div class="dl-strip"><span class="dl-strip-l">Latest</span><div class="dl-strip-t" id="dlStrip">${stripHTML(L)}</div></div>`;
@@ -2269,11 +2649,13 @@ function dmLiveView(){
   else if(tk==="setup")body=setupHTML(L);
   else if(tk==="items")body=genHTML();
   else{
-    const ps=cp.players;
+    const ps=cp.players,pzOn=pzOf(cp).active;
+    if(pzOn)body+=puzzleSection();
     if(cp.combat.active)body+=combatSection();
     if(!ps.length)body+=`<div class="empty"><h2>No players yet</h2><p>Give players the code <b class="num" style="color:var(--brass)">${esc(meta.code)}</b>. They open <b>My campaigns</b>, join, and add their character. You can also add heroes yourself.</p><div class="join-add" style="justify-content:center"><button class="btn gold" data-act="add">+ Add a player</button></div></div>`;
     else body+=partySummary(ps,true)+`<div class="grid">`+ps.map(card).join("")+`</div>`;
     if(!cp.combat.active)body+=combatSection();
+    if(!pzOn)body+=puzzleSection();
   }
   return h+`<div class="dl-wrap"><div class="dl-main">${body}</div><aside class="dl-live">${panelHTML()}</aside></div>`;
 }
@@ -3116,6 +3498,21 @@ document.addEventListener("click",e=>{
     case "roll":if(p)rollCheck(p,b.dataset.a);break;
     case "slots":slotSheet(p);break;
     case "cStart":startCombat();break;
+    case "pzStart":PZUI.reveal=false;pzSet(pz=>{pz.active=true;pz.cur=null});setTimeout(()=>{const el=document.getElementById("puzzle");if(el)el.scrollIntoView({block:"start",behavior:"smooth"})},50);break;
+    case "pzEnd":
+      if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Tap again to end";setTimeout(()=>{if(b.isConnected){b.dataset.armed="";b.textContent="End puzzle"}},3000);break}
+      PZUI.reveal=false;pzSet(pz=>{pz.active=false;pz.cur=null});break;
+    case "pzShow":PZUI.reveal=false;pzSet(pz=>{if(PUZZLES[b.dataset.p]){pzBoard(pz,b.dataset.p);pz.cur=b.dataset.p}});break;
+    case "pzHide":pzSet(pz=>{pz.cur=null});break;
+    case "pzNew":
+      if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Tap again: new layout";setTimeout(()=>{if(b.isConnected){b.dataset.armed="";b.textContent="🎲 New layout"}},3000);break}
+      pzSet(pz=>{if(PUZZLES[b.dataset.p])pz.boards[b.dataset.p]=PUZZLES[b.dataset.p].make()});break;
+    case "pzReveal":PZUI.reveal=!PZUI.reveal;render();break;
+    case "pzFlag":PZUI.flag=!PZUI.flag;render();break;
+    case "pzTap":pzTap(b);break;
+    case "pzAdd":b.classList.add("pend");pzSend({k:"add",c:b.dataset.c});break;
+    case "pzEmpty":pzSend({k:"empty"});break;
+    case "pzPour":b.classList.add("pend");pzSend({k:"pour",i:+b.dataset.i});break;
     case "cParty":addParty();break;
     case "cMon":monSheet();break;
     case "cNext":step(1);break;
