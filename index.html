@@ -636,6 +636,7 @@ body.in-combat{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .sl-car{display:flex;flex-direction:column;gap:10px}
 .sl-scratch{background:#e0d6c4;color:#2a1e18;border-radius:8px;padding:8px 12px;text-align:center;font-size:.85rem}
 .sl-scratch b{display:block;font-size:1rem}
+.sl-scratch.dmonly{background:transparent;color:var(--muted);border:1px dashed var(--line)}
 .slsvg{width:100%;height:auto;display:block;border-radius:8px}
 .slplank{stroke:#7d7262;stroke-width:1}
 .slg{fill:none;stroke-width:17;stroke-linecap:butt}
@@ -2335,7 +2336,7 @@ function actSlime(b,a,emit){
   if(b.mistakes>=3&&key!=="ryb"){key="ryb";b.flow="ryb";emit({k:"bad",msg:"⚫ Third mistake! The slimes curdle into black tar. After 2 rounds a Lemure Mass rises in the basin!",dm:"⚫ Third mistake: black tar. A Lemure Mass rises in the basin after 2 rounds. Make an extra Horde d20 (against 10)."});return}
   b.flow=key;emit({k:"bad",msg:SLMIX[key].msg,dm:SLMIX[key].msg+" Make an extra Horde d20 (against 10)."});
 }
-function pubSlime(b){slFix(b);return {open:b.open,flow:b.flow,mistakes:b.mistakes,solved:b.solved}}
+function pubSlime(b){slFix(b);return {open:b.open,flow:b.flow,mistakes:b.mistakes,solved:b.solved,clue:!!b.clue}}
 
 /* ---------- Little Big Trouble puzzles ---------- */
 const rotm=(m,r)=>{r=((r%4)+4)%4;for(let k=0;k<r;k++)m=((m<<1)|(m>>3))&15;return m};
@@ -2593,7 +2594,7 @@ function slimeHTML(p,full){
     <text x="410" y="157" class="slbasin">BASIN</text>
     ${memb}</svg>`;
   const dam=k=>{const nm=k==="r"?"Red":k==="y"?"Yellow":"Blue",what=k==="r"?"Acid":k==="y"?"Bile":"Cold brine";return `<button class="sl-dam${o[k]?" open":""}" style="--gc:${SLC[k]}" data-act="pzDo" data-k="dam" data-v="${k}"${done?" disabled":""}><i></i>${nm}<span class="sl-what">${what}</span><small>${o[k]?"Flowing":"Dammed"}</small></button>`};
-  return `<div class="sl-car${done?" solved":""}"><div class="sl-scratch">Scratched above the door: <b>“I was born where blood meets the sea.”</b></div>${svg}
+  return `<div class="sl-car${done?" solved":""}">${p.clue||full?`<div class="sl-scratch${p.clue?"":" dmonly"}">${p.clue?"Scratched above the door:":"Riddle (hidden from players):"} <b>“I was born where blood meets the sea.”</b></div>`:""}${svg}
     <div class="sl-ends"><span>⬅ Back door: heroes enter</span><span>Fleshy membrane door ➡</span></div>
     <div class="sl-ctl">${dam("r")}${dam("y")}${dam("b")}</div>
     <div class="sl-mixrow"><span class="sl-sw" style="background:${mix.c||"#7c6f81"}"></span><span>In the basin: <b>${full?mix.n:mix.cn}</b></span>
@@ -2690,7 +2691,7 @@ function puzzleSection(){
   }else h+=`<p class="hint" style="margin:8px 0 0">This campaign has no ready-made puzzles yet. Players see “Waiting for the Dungeon Master” until you end the puzzle.</p>`;
   if(cur){
     const full=pzBoard(pz,pz.cur);
-    h+=`<div class="pz-dmtools"><button class="btn${PZUI.reveal?" on":""}" data-act="pzReveal" aria-pressed="${PZUI.reveal}">👁 ${pz.cur==="lava"?"Show lava":pz.cur==="slime"?"Show solution":PUZZLES[pz.cur].reveal||"Show solution"} (only you)</button><button class="btn" data-act="pzNew" data-p="${pz.cur}">🎲 New layout</button></div>`;
+    h+=`<div class="pz-dmtools"><button class="btn${PZUI.reveal?" on":""}" data-act="pzReveal" aria-pressed="${PZUI.reveal}">👁 ${pz.cur==="lava"?"Show lava":pz.cur==="slime"?"Show solution":PUZZLES[pz.cur].reveal||"Show solution"} (only you)</button>${pz.cur==="slime"?`<button class="btn${full.clue?" on":""}" data-act="pzClue" aria-pressed="${!!full.clue}">📜 ${full.clue?"Hide riddle":"Reveal riddle"}</button>`:""}<button class="btn" data-act="pzNew" data-p="${pz.cur}">🎲 New layout</button></div>`;
     if(PZUI.reveal&&PZANS[pz.cur])h+=`<p class="hint pz-ans">${PZANS[pz.cur]}</p>`;
     h+=pzBoardHTML(pz.cur,PUZZLES[pz.cur].pub(full),full);
   }
@@ -3938,6 +3939,7 @@ document.addEventListener("click",e=>{
     case "pzResetAll":
       if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Tap again to reset all";setTimeout(()=>{if(b.isConnected){b.dataset.armed="";b.textContent="↺ Reset all puzzles"}},3000);break}
       PZUI.reveal=false;pzSet(pz=>{pz.boards={};pz.ev=null});toastMsg("All puzzles reset.");break;
+    case "pzClue":pzSet(pz=>{const sb=slFix(pzBoard(pz,"slime"));sb.clue=!sb.clue});break;
     case "pzReveal":PZUI.reveal=!PZUI.reveal;render();break;
     case "pzFlag":PZUI.flag=!PZUI.flag;render();break;
     case "pzTap":pzTap(b);break;
