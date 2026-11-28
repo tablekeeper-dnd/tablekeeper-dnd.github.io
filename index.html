@@ -2593,7 +2593,7 @@ function slimeHTML(p,full){
     <text x="410" y="157" class="slbasin">BASIN</text>
     ${memb}</svg>`;
   const dam=k=>{const nm=k==="r"?"Red":k==="y"?"Yellow":"Blue",what=k==="r"?"Acid":k==="y"?"Bile":"Cold brine";return `<button class="sl-dam${o[k]?" open":""}" style="--gc:${SLC[k]}" data-act="pzDo" data-k="dam" data-v="${k}"${done?" disabled":""}><i></i>${nm}<span class="sl-what">${what}</span><small>${o[k]?"Flowing":"Dammed"}</small></button>`};
-  return `<div class="sl-car${done?" solved":""}"><div class="sl-scratch">Scratched above the door: <b>“Hurt it, then chill it, and let it rot.”</b></div>${svg}
+  return `<div class="sl-car${done?" solved":""}"><div class="sl-scratch">Scratched above the door: <b>“I was born where blood meets the sea.”</b></div>${svg}
     <div class="sl-ends"><span>⬅ Back door: heroes enter</span><span>Fleshy membrane door ➡</span></div>
     <div class="sl-ctl">${dam("r")}${dam("y")}${dam("b")}</div>
     <div class="sl-mixrow"><span class="sl-sw" style="background:${mix.c||"#7c6f81"}"></span><span>In the basin: <b>${full?mix.n:mix.cn}</b></span>
