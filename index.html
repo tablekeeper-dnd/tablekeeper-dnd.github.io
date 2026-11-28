@@ -662,7 +662,11 @@ body.in-combat{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .sl-mixrow .btn{margin-left:auto}
 .sl-last{margin:0;font-size:.9rem;color:var(--muted)}
 .sl-car.solved .slsvg{box-shadow:0 0 24px rgba(135,53,164,.6)}
-@media (prefers-reduced-motion:reduce){.slflow{animation:none}}
+.sl-lem{transform-box:view-box;transform-origin:410px 180px;animation:sllem 2.6s cubic-bezier(.3,.7,.3,1) both}
+.sl-lem-w{transform-box:view-box;transform-origin:410px 180px;animation:sllemw 2.2s ease-in-out infinite alternate}
+@keyframes sllem{0%{transform:translateY(70px) scale(.35,.15);opacity:0}25%{opacity:1}60%{transform:translateY(-6px) scale(1.05,1.08)}80%{transform:translateY(3px) scale(.98,.95)}100%{transform:none;opacity:1}}
+@keyframes sllemw{to{transform:scale(1.04,.96) skewX(-2deg)}}
+@media (prefers-reduced-motion:reduce){.slflow,.sl-lem,.sl-lem-w{animation:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -2333,10 +2337,10 @@ function actSlime(b,a,emit){
   if(key==="rb"){b.flow="rb";b.solved=true;emit({k:"win",msg:"🟣 Purple hell-bruise flows down the channel. The membrane withers away and the door to Carriage 9 opens!"});return}
   if(key==="b"&&b.flow==="ry"){b.flow="bog";emit({k:"ok",msg:SLMIX.bog.msg});return}
   b.mistakes++;
-  if(b.mistakes>=3&&key!=="ryb"){key="ryb";b.flow="ryb";emit({k:"bad",msg:"⚫ Third mistake! The slimes curdle into black tar. After 2 rounds a Lemure Mass rises in the basin!",dm:"⚫ Third mistake: black tar. A Lemure Mass rises in the basin after 2 rounds. Make an extra Horde d20 (against 10)."});return}
-  b.flow=key;emit({k:"bad",msg:SLMIX[key].msg,dm:SLMIX[key].msg+" Make an extra Horde d20 (against 10)."});
+  if(b.mistakes>=3&&key!=="ryb"){key="ryb";b.flow="ryb";b.lemure=true;emit({k:"bad",msg:"⚫ Third mistake! The slimes curdle into black tar. After 2 rounds a Lemure Mass rises in the basin!",dm:"⚫ Third mistake: black tar. A Lemure Mass rises in the basin after 2 rounds. Make an extra Horde d20 (against 10)."});return}
+  b.flow=key;if(key==="ryb")b.lemure=true;emit({k:"bad",msg:SLMIX[key].msg,dm:SLMIX[key].msg+" Make an extra Horde d20 (against 10)."});
 }
-function pubSlime(b){slFix(b);return {open:b.open,flow:b.flow,mistakes:b.mistakes,solved:b.solved,clue:!!b.clue}}
+function pubSlime(b){slFix(b);return {open:b.open,flow:b.flow,mistakes:b.mistakes,solved:b.solved,clue:!!b.clue,lemure:!!b.lemure}}
 
 /* ---------- Little Big Trouble puzzles ---------- */
 const rotm=(m,r)=>{r=((r%4)+4)%4;for(let k=0;k<r;k++)m=((m<<1)|(m>>3))&15;return m};
@@ -2561,6 +2565,23 @@ function lavaHTML(p,full){
   return h+`</div>`+doorRow(p.W,p.ec,"⬆ Back door","bot")+
     `<div class="pz-tools"><button class="btn${PZUI.flag?" on":""}" data-act="pzFlag" aria-pressed="${PZUI.flag}">🚩 Mark ${PZUI.flag?"on":"off"}</button>${p.hits?`<span class="pz-burn">🔥 Burned ${p.hits}×</span>`:""}</div>`;
 }
+/* The Lemure Mass oozes up out of the basin. The rise plays once per device and carries on smoothly across re-renders. */
+const SLLEM={t:0};
+function slLemure(p){
+  if(!p.lemure){SLLEM.t=0;return ""}
+  if(!SLLEM.t)SLLEM.t=Date.now();
+  const d=Math.min(10,(Date.now()-SLLEM.t)/1000).toFixed(2);
+  const eye=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#f4d03f"/><circle cx="${x}" cy="${y}" r="${(r*.45).toFixed(1)}" fill="#1b0f0f"/>`;
+  return `<g class="sl-lem" style="animation-delay:-${d}s"><g class="sl-lem-w">
+    <path d="M352 178 C350 140 368 104 392 92 C404 70 432 72 440 94 C462 104 474 140 470 178 Z" fill="#7d4c4f" stroke="#3a1e20" stroke-width="3"/>
+    <path d="M366 150 C372 130 384 118 396 112 M452 144 C448 126 438 114 426 108" fill="none" stroke="#a86a6c" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+    <path d="M360 178 q4 14 0 22 M392 178 q3 16 -2 26 M430 178 q4 12 0 20 M460 178 q3 14 -1 22" fill="none" stroke="#5a3134" stroke-width="5" stroke-linecap="round"/>
+    ${eye(398,108,7)}${eye(424,104,6)}${eye(378,138,5)}${eye(446,132,5.5)}${eye(412,150,4)}
+    <path d="M392 160 q20 14 40 0 q-20 6 -40 0z" fill="#2a1214" stroke="#3a1e20" stroke-width="2"/>
+    <path d="M398 162 l4 6 l4 -5 l4 6 l4 -6 l4 5 l4 -5" fill="none" stroke="#e8dcc8" stroke-width="2"/>
+    <path d="M384 92 l-8 -14 M412 78 l0 -14 M438 90 l9 -12" stroke="#7d4c4f" stroke-width="6" stroke-linecap="round"/>
+  </g></g>`;
+}
 function slimeHTML(p,full){
   const o=p.open,key=slKey(o),mix=SLMIX[key],fl=p.flow&&SLMIX[p.flow],show=full&&PZUI.reveal,done=p.solved;
   const G={r:118,y:150,b:182},DX=272;
@@ -2592,7 +2613,7 @@ function slimeHTML(p,full){
     ${fl?`<rect x="468" y="139" width="306" height="22" fill="${fl.c}"/><rect x="468" y="146" width="306" height="6" fill="rgba(255,255,255,.28)"/>${[530,610,690].map(x=>`<path d="M${x} 141 l18 9 l-18 9z" fill="#111"/>`).join("")}`:`<rect x="468" y="139" width="306" height="22" fill="#4a403a"/>`}
     <circle cx="410" cy="150" r="58" fill="#3f3634"/><circle cx="410" cy="150" r="52" fill="${mix.c||"#7c6f81"}"/><circle cx="410" cy="150" r="52" fill="#7c6f81" opacity="${mix.c?.45:1}"/>${swirl}
     <text x="410" y="157" class="slbasin">BASIN</text>
-    ${memb}</svg>`;
+    ${memb}${slLemure(p)}</svg>`;
   const dam=k=>{const nm=k==="r"?"Red":k==="y"?"Yellow":"Blue",what=k==="r"?"Acid":k==="y"?"Bile":"Cold brine";return `<button class="sl-dam${o[k]?" open":""}" style="--gc:${SLC[k]}" data-act="pzDo" data-k="dam" data-v="${k}"${done?" disabled":""}><i></i>${nm}<span class="sl-what">${what}</span><small>${o[k]?"Flowing":"Dammed"}</small></button>`};
   return `<div class="sl-car${done?" solved":""}">${p.clue||full?`<div class="sl-scratch${p.clue?"":" dmonly"}">${p.clue?"Scratched above the door:":"Riddle (hidden from players):"} <b>“I was born where blood meets the sea.”</b></div>`:""}${svg}
     <div class="sl-ends"><span>⬅ Back door: heroes enter</span><span>Fleshy membrane door ➡</span></div>
