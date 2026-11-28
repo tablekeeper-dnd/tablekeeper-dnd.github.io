@@ -632,6 +632,35 @@ body.in-combat{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .pzflash.trap{background:linear-gradient(135deg,#8c1a12,#3a1410);color:#fff}
 .pzflash.poison{background:linear-gradient(135deg,#7a2fa0,#2f6a1a);color:#fff}
 .pzflash.steam{background:linear-gradient(135deg,#d9e2ea,#ff8a5c);color:#1b150e}
+.pz-board.pz-slime{max-width:680px}
+.sl-car{display:flex;flex-direction:column;gap:10px}
+.sl-scratch{background:#e0d6c4;color:#2a1e18;border-radius:8px;padding:8px 12px;text-align:center;font-size:.85rem}
+.sl-scratch b{display:block;font-size:1rem}
+.slsvg{width:100%;height:auto;display:block;border-radius:8px}
+.slplank{stroke:#7d7262;stroke-width:1}
+.slg{fill:none;stroke-width:17;stroke-linecap:butt}
+.slg.dry{stroke:#4a403a}
+.slflow{fill:none;stroke:rgba(255,255,255,.45);stroke-width:5;stroke-dasharray:10 14;animation:slflow 1s linear infinite}
+@keyframes slflow{to{stroke-dashoffset:-24}}
+.sldam{cursor:pointer}.sldam rect{fill:#d8d2c8;stroke:#1b150e;stroke-width:2}.sldam text{font:800 17px system-ui,sans-serif;fill:#1b150e;text-anchor:middle}
+.sldam.shut rect{fill:#5a524a;stroke:#d8d2c8}.sldam.shut text{fill:#fff}
+.slsw{fill:none;stroke-width:6;stroke-linecap:round}
+.slfold{fill:none;stroke:#7a2a38;stroke-width:2}
+.sllbl{font:800 12px system-ui,sans-serif;fill:#fff;text-anchor:middle}
+.slboil{font:800 11px system-ui,sans-serif;fill:#5a4508;text-anchor:middle}
+.slbasin{font:800 18px system-ui,sans-serif;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:rgba(0,0,0,.45);stroke-width:3}
+.sl-ends{display:flex;justify-content:space-between;font-size:.75rem;font-weight:800;color:var(--muted)}
+.sl-ctl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sl-dam{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:10px;background:#2a2320;border:2px solid #5a524a;font-weight:800}
+.sl-dam i{width:100%;max-width:70px;height:12px;border-radius:6px;background:#4a403a}
+.sl-dam small{font-weight:600;color:var(--muted)}
+.sl-dam.open{border-color:var(--gc)}.sl-dam.open i{background:var(--gc);box-shadow:0 0 10px var(--gc)}
+.sl-mixrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sl-sw{width:28px;height:28px;border-radius:50%;border:3px solid #3f3634;flex:none}
+.sl-mixrow .btn{margin-left:auto}
+.sl-last{margin:0;font-size:.9rem;color:var(--muted)}
+.sl-car.solved .slsvg{box-shadow:0 0 24px rgba(135,53,164,.6)}
+@media (prefers-reduced-motion:reduce){.slflow{animation:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -2277,39 +2306,35 @@ function actLava(b,a,emit){
 }
 function pubLava(b){return {W:b.W,H:b.H,ec:b.ec,xc:b.xc,solved:b.solved,hits:b.hits,t:b.tiles.map(t=>t.up?(t.lava?"L":t.n):(t.flag?"F":null))}}
 
-/* Carriage 10: the slime door. Drip red, yellow and blue slime from the weeping walls into the basin and pour the right colour on each seal. */
-const SLIME_POOL=[[1,1,0],[0,1,1],[1,0,1],[2,1,0],[1,2,0],[0,2,1],[0,1,2],[2,0,1],[1,0,2],[1,1,1]];
-const SL_MAX=6,SLNAME={r:"red",y:"yellow",b:"blue"};
-function ryb2rgb(r,y,b){
-  const C=[[1,1,1],[1,0,0],[1,1,0],[1,.5,0],[.163,.373,.6],[.5,0,.5],[0,.66,.2],[.2,.094,0]];
-  const out=[0,1,2].map(ch=>{
-    const v=(i)=>C[i][ch],l=(a,c,t)=>a+(c-a)*t;
-    const x0=l(l(v(0),v(1),r),l(v(2),v(3),r),y),x1=l(l(v(4),v(5),r),l(v(6),v(7),r),y);
-    return Math.round(l(x0,x1,b)*255);
-  });
-  return `rgb(${out.join(",")})`;
-}
-function mixRGB(c){const m=Math.max(c[0],c[1],c[2]);return m?ryb2rgb(c[0]/m,c[1]/m,c[2]/m):null}
-function ratioKey(c){const g=(a,b)=>b?g(b,a%b):a,d=c.reduce((a,x)=>g(a,x),0)||1;return c.map(x=>x/d).join(":")}
-function newSlime(){
-  const easy=shuffle(SLIME_POOL.slice(0,3)),hard=shuffle(SLIME_POOL.slice(3));
-  return {basin:[0,0,0],seals:shuffle([easy[0],hard[0],hard[1]]).map(t=>({t,done:false})),solved:false,wrong:0};
-}
+/* Carriage 10: the Weeping Seams. Three gutters (red acid, yellow bile, blue brine) run past dam points into the
+   mixing basin, and whatever is in the basin runs down the outflow channel to the fleshy membrane door. */
+const SLC={r:"#c62c2c",y:"#ebc61d",b:"#2c5ed1"};
+const SLMIX={
+  "":{n:"Empty",cn:"Empty",c:null},
+  r:{n:"Red acid",cn:"Red",c:"#c62c2c",msg:"🩸 Acid hits the membrane. It screams and regrows! Anyone touching the slime takes 1d6 acid."},
+  y:{n:"Yellow bile",cn:"Yellow",c:"#ebc61d",msg:"🤢 Bile splashes the door. The fumes poison: Con DC 12 or poisoned for 1 minute."},
+  b:{n:"Blue cold brine",cn:"Blue",c:"#2c5ed1",msg:"🧊 Cold brine. The membrane hardens and the channel freezes: Dex DC 12 or fall prone."},
+  yb:{n:"Green glue",cn:"Green",c:"#45a946",msg:"🟢 Green glue seals the door shut! Anyone in the channel: Str DC 13 to pull free."},
+  ry:{n:"Orange fire slime",cn:"Orange",c:"#f08523",msg:"💥 The fire slime bursts! 2d6 fire in a 10 ft radius."},
+  rb:{n:"Purple hell-bruise",cn:"Purple",c:"#8735a4"},
+  ryb:{n:"Black tar",cn:"Black",c:"#221d23",msg:"⚫ Black tar, dead and still. After 2 rounds a Lemure Mass rises in the basin!"},
+  bog:{n:"Murky bog",cn:"Murky brown",c:"#6b5a3a",msg:"🟤 Orange meets blue: a murky bog oozes out. It dulls the horde's senses (remove one Horde Roll)."}
+};
+const slKey=o=>"ryb".split("").filter(k=>o[k]).join("");
+function newSlime(){return {open:{r:true,y:true,b:true},flow:null,mistakes:0,solved:false,v:2}}
+function slFix(b){if(b.v!==2){for(const k in b)delete b[k];Object.assign(b,newSlime())}return b}
 function actSlime(b,a,emit){
-  if(b.solved)return;
-  const tot=b.basin[0]+b.basin[1]+b.basin[2];
-  if(a.k==="add"){const k="ryb".indexOf(a.c);if(k<0||tot>=SL_MAX)return;b.basin[k]++;return}
-  if(a.k==="empty"){b.basin=[0,0,0];return}
-  if(a.k==="pour"){
-    const s=b.seals[a.i|0];if(!s||s.done||!tot)return;
-    if(ratioKey(b.basin)===ratioKey(s.t)){s.done=true;b.basin=[0,0,0];
-      if(b.seals.every(x=>x.done)){b.solved=true;emit({k:"win",msg:"🚪 The last seal melts away and the door swings open!"})}
-      else emit({k:"ok",msg:"✨ The slime matches! A seal dissolves."});
-    }else{b.basin=[0,0,0];b.wrong++;emit({k:"bad",msg:"🫧 Wrong colour! The door spits the slime back and the walls weep faster."})}
-  }
+  slFix(b);if(b.solved)return;
+  if(a.k==="dam"){if(!"ryb".includes(a.v)||a.v.length!==1)return;b.open[a.v]=!b.open[a.v];return}
+  if(a.k!=="release")return;
+  let key=slKey(b.open);if(!key)return;
+  if(key==="rb"){b.flow="rb";b.solved=true;emit({k:"win",msg:"🟣 Purple hell-bruise flows down the channel. The membrane withers away and the door to Carriage 9 opens!"});return}
+  if(key==="b"&&b.flow==="ry"){b.flow="bog";emit({k:"ok",msg:SLMIX.bog.msg});return}
+  b.mistakes++;
+  if(b.mistakes>=3&&key!=="ryb"){key="ryb";b.flow="ryb";emit({k:"bad",msg:"⚫ Third mistake! The slimes curdle into black tar. After 2 rounds a Lemure Mass rises in the basin!",dm:"⚫ Third mistake: black tar. A Lemure Mass rises in the basin after 2 rounds. Make an extra Horde d20 (against 10)."});return}
+  b.flow=key;emit({k:"bad",msg:SLMIX[key].msg,dm:SLMIX[key].msg+" Make an extra Horde d20 (against 10)."});
 }
-function pubSlime(b){return {basin:b.basin,rgb:mixRGB(b.basin),seals:b.seals.map(s=>({rgb:mixRGB(s.t),done:s.done})),solved:b.solved,wrong:b.wrong}}
-const recipe=t=>t.map((n,k)=>n?`${n} ${SLNAME["ryb"[k]]}`:"").filter(Boolean).join(" + ");
+function pubSlime(b){slFix(b);return {open:b.open,flow:b.flow,mistakes:b.mistakes,solved:b.solved}}
 
 /* ---------- Little Big Trouble puzzles ---------- */
 const rotm=(m,r)=>{r=((r%4)+4)%4;for(let k=0;k<r;k++)m=((m<<1)|(m>>3))&15;return m};
@@ -2437,8 +2462,8 @@ const PUZZLES={
     how:"Tap a glowing tile to turn it over, then tap it again to rotate it. Grow one vine from the back door to the front door. You can only turn over tiles next to ones you've already turned. The first tile is a crossroads, junctions branch off into false trails, red blood roots are dead ends, and there's only one way through."},
   lava:{name:"Carriage 12 · Lava floor",sub:"Fire carriage",icon:"🔥",make:newLava,act:actLava,pub:pubLava,
     how:"Tap a stone next to safe ground to step on it. Each number shows how many lava tiles touch that stone. Switch on 🚩 Mark to flag tiles you think are lava. Reach the front door."},
-  slime:{name:"Carriage 10 · Slime door",sub:"Weeping walls",icon:"🧪",make:newSlime,act:actSlime,pub:pubSlime,
-    how:"Tap the weeping walls to drip slime into the basin, up to 6 drops. When the basin matches a seal's colour, tap the seal to pour it on. Wrong colours make the walls weep faster."},
+  slime:{name:"Carriage 10 · The Weeping Seams",sub:"Slime colour puzzle",icon:"🧪",make:newSlime,act:actSlime,pub:pubSlime,
+    how:"Slime weeps from the red panel, the yellow boil and the blue panel into three gutters that run to the mixing basin. Tap R, Y or B to dam or open a gutter, then release the basin. Whatever is in it runs down the outflow channel to the fleshy membrane door."},
   stones:{name:"Stone garden",sub:"The trap spider garden",icon:"🪨",make:newStones,act:actStones,pub:pubStones,reveal:"Show traps & path",
     how:"Tap a stone to give it a quarter turn. Line up the grooves into one path from IN (C1) to OUT (C10): stones only join when both edges meet. Grooves glow green while they join up to IN. Some stones hide something nasty, so listen carefully before you walk."},
   seeds:{name:"Poison seed field",sub:"The vegetable patch",icon:"🌱",make:newSeeds,act:actSeeds,pub:pubSeeds,reveal:"Show seed pods",
@@ -2535,19 +2560,45 @@ function lavaHTML(p,full){
     `<div class="pz-tools"><button class="btn${PZUI.flag?" on":""}" data-act="pzFlag" aria-pressed="${PZUI.flag}">🚩 Mark ${PZUI.flag?"on":"off"}</button>${p.hits?`<span class="pz-burn">🔥 Burned ${p.hits}×</span>`:""}</div>`;
 }
 function slimeHTML(p,full){
-  const tot=p.basin[0]+p.basin[1]+p.basin[2],show=full&&PZUI.reveal;
-  const drip=(c,label)=>`<button class="drip ${c}" data-act="pzAdd" data-c="${c}"${tot>=SL_MAX||p.solved?" disabled":""} aria-label="Drip ${label} slime"><i></i><span>${label}</span></button>`;
-  return `<div class="slime-car${p.solved?" solved":""}">
-    <div class="sl-door"><span class="sl-doorlbl">🚪 Front door</span><div class="sl-seals">${p.seals.map((s,i)=>`<button class="seal${s.done?" done":""}" data-act="pzPour" data-i="${i}" style="--sc:${s.rgb}"${s.done||!tot?" disabled":""} aria-label="Pour on seal ${i+1}">${s.done?"✓":""}</button>`).join("")}</div>
-      ${show?`<div class="sl-recipes">${full.seals.map((s,i)=>`<span>Seal ${i+1}: ${recipe(s.t)}</span>`).join("")}</div>`:""}</div>
-    <div class="sl-mid">
-      <div class="sl-wall">${drip("r","Red")}${drip("y","Yellow")}</div>
-      <div class="sl-basin-w"><div class="sl-basin" style="--bc:${p.rgb||"transparent"}">${tot?"":"<em>empty</em>"}</div>
-        <div class="sl-drops">${["r","y","b"].map((c,k)=>Array.from({length:p.basin[k]},()=>`<i class="${c}"></i>`).join("")).join("")}</div>
-        <button class="btn" data-act="pzEmpty"${tot&&!p.solved?"":" disabled"}>Empty basin</button></div>
-      <div class="sl-wall">${drip("b","Blue")}<div class="sl-weep${p.wrong?" fast":""}" title="Weeping walls">${p.wrong?`Weeping ×${p.wrong+1}`:"Weeping"}</div></div>
-    </div>
-    <div class="sl-back">⬆ Back door</div></div>`;
+  const o=p.open,key=slKey(o),mix=SLMIX[key],fl=p.flow&&SLMIX[p.flow],show=full&&PZUI.reveal,done=p.solved;
+  const G={r:118,y:150,b:182},DX=272;
+  const gut=k=>{const y=G[k],c=SLC[k],on=o[k];
+    const feed=k==="r"?`M174 30 V${y-8} Q174 ${y} 182 ${y}`:k==="b"?`M174 270 V${y+8} Q174 ${y} 182 ${y}`:`M170 ${y} H182`;
+    const pre=`<path d="${feed} H${DX-10}" class="slg" stroke="${c}"/>`;
+    const post=on?`<path d="M${DX+10} ${y} H${k==="y"?356:362}" class="slg" stroke="${c}"/><path d="M${DX+14} ${y} H${k==="y"?352:358}" class="slflow"/>`
+                 :`<path d="M${DX+10} ${y} H${k==="y"?356:362}" class="slg dry"/>`;
+    const dam=`<g class="sldam${on?"":" shut"}" data-act="pzDo" data-k="dam" data-v="${k}" role="button" aria-label="${on?"Dam":"Open"} the ${k==="r"?"red":k==="y"?"yellow":"blue"} gutter"><rect x="${DX-13}" y="${y-15}" width="26" height="30" rx="3"/><text x="${DX}" y="${y+6}">${k.toUpperCase()}</text></g>`;
+    return pre+post+dam};
+  const swirl=["r","y","b"].filter(k=>o[k]).map((k,i)=>{const r=[38,27,16][i];return `<path d="M${410-r} 150 A${r} ${r} 0 1 1 ${410} ${150+r}" class="slsw" stroke="${SLC[k]}"/>`}).join("");
+  const memb=done?`<ellipse cx="788" cy="150" rx="7" ry="30" fill="#6b4a3e"/><path d="M781 128 q6 22 0 44" class="slfold"/>`
+    :`<ellipse cx="786" cy="150" rx="18" ry="52" fill="${p.flow==="yb"?"#7fc276":p.flow==="b"?"#b9c6e8":"#ce6778"}" stroke="#7a2a38" stroke-width="2"/><path d="M774 112 q14 12 24 0 M772 140 q16 12 28 0 M772 168 q16 12 28 0 M774 194 q14 10 24 0" class="slfold"/>`;
+  let svg=`<svg viewBox="0 0 820 300" class="slsvg" role="img" aria-label="Carriage 10 slime map">
+    <rect width="820" height="300" rx="6" fill="#352c27"/><rect x="20" y="20" width="780" height="260" fill="#988d7b"/>
+    ${Array.from({length:19},(_,i)=>`<line x1="${60+i*40}" y1="20" x2="${60+i*40}" y2="280" class="slplank"/>`).join("")}
+    <line x1="20" y1="85" x2="800" y2="85" class="slplank"/><line x1="20" y1="215" x2="800" y2="215" class="slplank"/>
+    <rect x="0" y="118" width="20" height="64" fill="#8a633a"/><rect x="800" y="124" width="20" height="52" fill="${done?"#1b150e":"#594546"}"/>
+    <path d="M26 150 l20 -12 v24 z" fill="#2f6a1a"/>
+    <rect x="68" y="34" width="38" height="20" fill="#7a5233"/><rect x="50" y="56" width="30" height="20" fill="#a3a5ab"/><rect x="88" y="54" width="30" height="20" fill="#a3a5ab"/>
+    <circle cx="72" cy="112" r="11" fill="#b87445"/><circle cx="72" cy="190" r="11" fill="#b87445"/><circle cx="118" cy="104" r="11" fill="#b87445"/><circle cx="118" cy="196" r="11" fill="#b87445"/>
+    <rect x="54" y="232" width="30" height="20" fill="#a3a5ab"/><rect x="88" y="242" width="38" height="20" fill="#7a5233"/>
+    <rect x="128" y="4" width="92" height="18" fill="#c62c2c"/>${[136,150,164,178,192,206].map(x=>`<path d="M${x} 22 l5 14 l5 -14z" fill="#c62c2c"/>`).join("")}
+    <rect x="128" y="278" width="92" height="18" fill="#2c5ed1"/>${[136,150,164,178,192,206].map(x=>`<path d="M${x} 278 l5 -14 l5 14z" fill="#2c5ed1"/>`).join("")}
+    <text x="174" y="17" class="sllbl">RED · acid</text><text x="174" y="291" class="sllbl">BLUE · brine</text>
+    ${gut("r")}${gut("b")}${gut("y")}
+    <circle cx="150" cy="150" r="46" fill="none" stroke="#8a6a1a" stroke-width="1.5"/><circle cx="152" cy="150" r="24" fill="#ebc61d" stroke="#8a6a1a" stroke-width="2"/><text x="152" y="155" class="slboil">BOIL</text>
+    <rect x="466" y="136" width="310" height="28" fill="#2f2824"/>
+    ${fl?`<rect x="468" y="139" width="306" height="22" fill="${fl.c}"/><rect x="468" y="146" width="306" height="6" fill="rgba(255,255,255,.28)"/>${[530,610,690].map(x=>`<path d="M${x} 141 l18 9 l-18 9z" fill="#111"/>`).join("")}`:`<rect x="468" y="139" width="306" height="22" fill="#4a403a"/>`}
+    <circle cx="410" cy="150" r="58" fill="#3f3634"/><circle cx="410" cy="150" r="52" fill="${mix.c||"#7c6f81"}"/><circle cx="410" cy="150" r="52" fill="#7c6f81" opacity="${mix.c?.45:1}"/>${swirl}
+    <text x="410" y="157" class="slbasin">BASIN</text>
+    ${memb}</svg>`;
+  const dam=k=>{const nm=k==="r"?"Red":k==="y"?"Yellow":"Blue";return `<button class="sl-dam${o[k]?" open":""}" style="--gc:${SLC[k]}" data-act="pzDo" data-k="dam" data-v="${k}"${done?" disabled":""}><i></i>${nm}<small>${o[k]?"Flowing":"Dammed"}</small></button>`};
+  return `<div class="sl-car${done?" solved":""}"><div class="sl-scratch">Scratched above the door: <b>“Hurt it, then chill it, and let it rot.”</b></div>${svg}
+    <div class="sl-ends"><span>⬅ Back door: heroes enter</span><span>Fleshy membrane door ➡</span></div>
+    <div class="sl-ctl">${dam("r")}${dam("y")}${dam("b")}</div>
+    <div class="sl-mixrow"><span class="sl-sw" style="background:${mix.c||"#7c6f81"}"></span><span>In the basin: <b>${full?mix.n:mix.cn}</b></span>
+      <button class="btn gold" data-act="pzDo" data-k="release"${done||!key?" disabled":""}>🌊 Release the basin</button></div>
+    ${fl?`<p class="sl-last">Last down the channel: <b style="color:${fl.c==="#221d23"?"#bdb3c6":fl.c}">${fl.n}</b>${p.mistakes?` · Mistakes ${p.mistakes}/3`:""}</p>`:""}
+    ${show?`<p class="hint pz-ans" style="margin:0">Solution: dam yellow, open red and blue, release: purple withers the door. Hidden mix: release orange, then blue alone, for murky bog (removes one Horde Roll). Each wrongly opened or dammed gutter: +1 Horde Roll.</p>`:""}</div>`;
 }
 function stoneSVG(m,cls){
   const arm=[[50,0],[100,50],[50,100],[0,50]];let g="";
@@ -2638,7 +2689,7 @@ function puzzleSection(){
   }else h+=`<p class="hint" style="margin:8px 0 0">This campaign has no ready-made puzzles yet. Players see “Waiting for the Dungeon Master” until you end the puzzle.</p>`;
   if(cur){
     const full=pzBoard(pz,pz.cur);
-    h+=`<div class="pz-dmtools"><button class="btn${PZUI.reveal?" on":""}" data-act="pzReveal" aria-pressed="${PZUI.reveal}">👁 ${pz.cur==="lava"?"Show lava":pz.cur==="slime"?"Show recipes":PUZZLES[pz.cur].reveal||"Show solution"} (only you)</button><button class="btn" data-act="pzNew" data-p="${pz.cur}">🎲 New layout</button></div>`;
+    h+=`<div class="pz-dmtools"><button class="btn${PZUI.reveal?" on":""}" data-act="pzReveal" aria-pressed="${PZUI.reveal}">👁 ${pz.cur==="lava"?"Show lava":pz.cur==="slime"?"Show solution":PUZZLES[pz.cur].reveal||"Show solution"} (only you)</button><button class="btn" data-act="pzNew" data-p="${pz.cur}">🎲 New layout</button></div>`;
     if(PZUI.reveal&&PZANS[pz.cur])h+=`<p class="hint pz-ans">${PZANS[pz.cur]}</p>`;
     h+=pzBoardHTML(pz.cur,PUZZLES[pz.cur].pub(full),full);
   }
