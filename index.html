@@ -640,8 +640,8 @@ body.in-combat{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .slplank{stroke:#7d7262;stroke-width:1}
 .slg{fill:none;stroke-width:17;stroke-linecap:butt}
 .slg.dry{stroke:#4a403a}
-.slflow{fill:none;stroke:rgba(255,255,255,.45);stroke-width:5;stroke-dasharray:10 14;animation:slflow 1s linear infinite}
-@keyframes slflow{to{stroke-dashoffset:-24}}
+.slflow{fill:none;stroke:rgba(255,255,255,.7);stroke-width:6;stroke-linecap:round;stroke-dasharray:0 16;animation:slflow .9s linear infinite}
+@keyframes slflow{to{stroke-dashoffset:-16}}
 .sldam{cursor:pointer}.sldam rect{fill:#d8d2c8;stroke:#1b150e;stroke-width:2}.sldam text{font:800 17px system-ui,sans-serif;fill:#1b150e;text-anchor:middle}
 .sldam.shut rect{fill:#5a524a;stroke:#d8d2c8}.sldam.shut text{fill:#fff}
 .slsw{fill:none;stroke-width:6;stroke-linecap:round}
@@ -653,6 +653,7 @@ body.in-combat{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .sl-ctl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sl-dam{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:10px;background:#2a2320;border:2px solid #5a524a;font-weight:800}
 .sl-dam i{width:100%;max-width:70px;height:12px;border-radius:6px;background:#4a403a}
+.sl-what{font-weight:700;font-size:.85rem;color:var(--gc)}
 .sl-dam small{font-weight:600;color:var(--muted)}
 .sl-dam.open{border-color:var(--gc)}.sl-dam.open i{background:var(--gc);box-shadow:0 0 10px var(--gc)}
 .sl-mixrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -2564,7 +2565,7 @@ function slimeHTML(p,full){
   const G={r:118,y:150,b:182},DX=272;
   const gut=k=>{const y=G[k],c=SLC[k],on=o[k];
     const feed=k==="r"?`M174 30 V${y-8} Q174 ${y} 182 ${y}`:k==="b"?`M174 270 V${y+8} Q174 ${y} 182 ${y}`:`M170 ${y} H182`;
-    const pre=`<path d="${feed} H${DX-10}" class="slg" stroke="${c}"/>`;
+    const pre=`<path d="${feed} H${DX-10}" class="slg" stroke="${c}"/><path d="${feed} H${DX-12}" class="slflow"/>`;
     const post=on?`<path d="M${DX+10} ${y} H${k==="y"?356:362}" class="slg" stroke="${c}"/><path d="M${DX+14} ${y} H${k==="y"?352:358}" class="slflow"/>`
                  :`<path d="M${DX+10} ${y} H${k==="y"?356:362}" class="slg dry"/>`;
     const dam=`<g class="sldam${on?"":" shut"}" data-act="pzDo" data-k="dam" data-v="${k}" role="button" aria-label="${on?"Dam":"Open"} the ${k==="r"?"red":k==="y"?"yellow":"blue"} gutter"><rect x="${DX-13}" y="${y-15}" width="26" height="30" rx="3"/><text x="${DX}" y="${y+6}">${k.toUpperCase()}</text></g>`;
@@ -2591,7 +2592,7 @@ function slimeHTML(p,full){
     <circle cx="410" cy="150" r="58" fill="#3f3634"/><circle cx="410" cy="150" r="52" fill="${mix.c||"#7c6f81"}"/><circle cx="410" cy="150" r="52" fill="#7c6f81" opacity="${mix.c?.45:1}"/>${swirl}
     <text x="410" y="157" class="slbasin">BASIN</text>
     ${memb}</svg>`;
-  const dam=k=>{const nm=k==="r"?"Red":k==="y"?"Yellow":"Blue";return `<button class="sl-dam${o[k]?" open":""}" style="--gc:${SLC[k]}" data-act="pzDo" data-k="dam" data-v="${k}"${done?" disabled":""}><i></i>${nm}<small>${o[k]?"Flowing":"Dammed"}</small></button>`};
+  const dam=k=>{const nm=k==="r"?"Red":k==="y"?"Yellow":"Blue",what=k==="r"?"Acid":k==="y"?"Bile":"Cold brine";return `<button class="sl-dam${o[k]?" open":""}" style="--gc:${SLC[k]}" data-act="pzDo" data-k="dam" data-v="${k}"${done?" disabled":""}><i></i>${nm}<span class="sl-what">${what}</span><small>${o[k]?"Flowing":"Dammed"}</small></button>`};
   return `<div class="sl-car${done?" solved":""}"><div class="sl-scratch">Scratched above the door: <b>“Hurt it, then chill it, and let it rot.”</b></div>${svg}
     <div class="sl-ends"><span>⬅ Back door: heroes enter</span><span>Fleshy membrane door ➡</span></div>
     <div class="sl-ctl">${dam("r")}${dam("y")}${dam("b")}</div>
