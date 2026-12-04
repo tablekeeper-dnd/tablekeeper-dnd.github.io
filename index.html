@@ -48,12 +48,14 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 .save{font-size:.78rem;color:var(--faint);display:flex;align-items:center;gap:6px;white-space:nowrap}
 .save i{width:7px;height:7px;border-radius:50%;background:var(--faint)}
 .save.ok i{background:var(--heal)} .save.busy i{background:var(--warn)}
-.switch{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;touch-action:pan-y}
-.switch .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / 3);border-radius:999px;background:var(--brass);transition:transform .28s cubic-bezier(.3,.7,.2,1)}
-.switch[data-mode="player"] .thumb{transform:translateX(100%)}
-.switch[data-mode="camps"] .thumb{transform:translateX(200%)}
+.switch{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;touch-action:pan-y}
+.switch .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / 4);border-radius:999px;background:var(--brass);transition:transform .28s cubic-bezier(.3,.7,.2,1)}
+.switch[data-mode="dm"] .thumb{transform:translateX(100%)}
+.switch[data-mode="player"] .thumb{transform:translateX(200%)}
+.switch[data-mode="camps"] .thumb{transform:translateX(300%)}
+.switch[data-mode="beta"] .thumb{background:#8b7cf6}
 .switch button{position:relative;z-index:1;padding:9px 2px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:clamp(.66rem,2.8vw,.82rem);white-space:normal;line-height:1.15;color:var(--muted);transition:color .2s}
-.switch[data-mode="dm"] [data-m="dm"],.switch[data-mode="player"] [data-m="player"],.switch[data-mode="camps"] [data-m="camps"]{color:var(--brass-ink)}
+.switch[data-mode="beta"] [data-m="beta"],.switch[data-mode="dm"] [data-m="dm"],.switch[data-mode="player"] [data-m="player"],.switch[data-mode="camps"] [data-m="camps"]{color:var(--brass-ink)}
 
 /* Campaign bar */
 .bar{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
@@ -669,6 +671,95 @@ body.in-combat{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 @keyframes sllemw{to{transform:scale(1.04,.96) skewX(-2deg)}}
 @media (prefers-reduced-motion:reduce){.slflow,.sl-lem,.sl-lem-w{animation:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- Beta: campaign wiki (vvd-style test) ----------
+   Own scoped palette: deep night-train indigo, lamp amber, soft violet. Clean modern sans, rounded cards. */
+.vb{--v-bg:#12121c;--v-panel:#1a1a28;--v-card:#202033;--v-line:#2e2e47;--v-ink:#ecebf5;--v-mut:#a3a2bd;--v-faint:#6d6c8a;
+  --v-acc:#8b7cf6;--v-acc-soft:#2a2550;--v-lamp:#f2b45c;--v-lamp-soft:#3a2b17;
+  --v-ch:#f08bb4;--v-pl:#5fc8a8;--v-th:#f2b45c;--v-fa:#7aa7f5;
+  font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--v-ink);background:var(--v-bg);
+  margin:14px -4px 0;padding:14px 12px 28px;border-radius:18px;min-height:70vh}
+.vb *{box-sizing:border-box}
+.vb button{font:inherit;color:inherit}
+.vb-hero{position:relative;overflow:hidden;border-radius:16px;padding:20px 16px 16px;background:radial-gradient(120% 140% at 100% 0%,#3b2f7a 0%,#1d1b36 55%,#151425 100%);border:1px solid var(--v-line)}
+.vb-hero::after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(242,180,92,.35),transparent 70%)}
+.vb-tag{display:inline-flex;align-items:center;gap:6px;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--v-lamp);background:var(--v-lamp-soft);padding:4px 9px;border-radius:999px}
+.vb-hero h2{margin:10px 0 4px;font-size:1.7rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.vb-hero p{margin:0;color:var(--v-mut);font-size:.93rem;line-height:1.45;max-width:60ch}
+.vb-stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.vb-stat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px 12px;min-width:74px}
+.vb-stat b{display:block;font-size:1.15rem;font-weight:800}
+.vb-stat span{font-size:.72rem;color:var(--v-mut)}
+.vb-nav{display:flex;gap:6px;margin:14px 0 12px;overflow-x:auto;scrollbar-width:none;position:sticky;top:0}
+.vb-nav::-webkit-scrollbar{display:none}
+.vb-nav button{flex:none;padding:9px 14px;border-radius:999px;background:var(--v-panel);border:1px solid var(--v-line);font-weight:600;font-size:.88rem;color:var(--v-mut)}
+.vb-nav button[aria-pressed="true"]{background:var(--v-acc);border-color:var(--v-acc);color:#fff}
+.vb-search{width:100%;background:var(--v-panel);border:1px solid var(--v-line);border-radius:12px;padding:11px 14px;color:var(--v-ink);font:inherit;margin-bottom:10px}
+.vb-search::placeholder{color:var(--v-faint)}
+.vb-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.vb-chip{padding:6px 11px;border-radius:999px;font-size:.8rem;font-weight:600;background:var(--v-panel);border:1px solid var(--v-line);color:var(--v-mut);display:inline-flex;align-items:center;gap:6px}
+.vb-chip i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--v-acc))}
+.vb-chip[aria-pressed="true"]{color:var(--v-ink);border-color:var(--c,var(--v-acc));background:color-mix(in srgb,var(--c,var(--v-acc)) 16%,var(--v-panel))}
+.vb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.vb-card{text-align:left;background:var(--v-card);border:1px solid var(--v-line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:128px;transition:transform .15s,border-color .15s}
+.vb-card:hover,.vb-card:focus-visible{transform:translateY(-2px);border-color:var(--c)}
+.vb-av{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:1.25rem;background:color-mix(in srgb,var(--c) 20%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.vb-card h4{margin:0;font-size:.98rem;font-weight:700;line-height:1.2}
+.vb-card small{color:var(--v-mut);font-size:.78rem;line-height:1.35}
+.vb-kind{font-size:.66rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--c)}
+.vb-entry{background:var(--v-panel);border:1px solid var(--v-line);border-radius:16px;overflow:hidden}
+.vb-entry-top{padding:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,var(--v-panel)),var(--v-panel) 70%);display:flex;gap:12px;align-items:center}
+.vb-entry-top .vb-av{width:56px;height:56px;font-size:1.7rem;border-radius:16px}
+.vb-entry-top h3{margin:2px 0 0;font-size:1.4rem;font-weight:800;letter-spacing:-.01em}
+.vb-back{margin-bottom:10px;padding:8px 12px;border-radius:999px;background:var(--v-panel);border:1px solid var(--v-line);font-size:.85rem;font-weight:600;color:var(--v-mut)}
+.vb-body{padding:4px 16px 16px;line-height:1.55;font-size:.95rem}
+.vb-body p{margin:10px 0}
+.vb-facts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0;padding:12px;border-radius:12px;background:var(--v-card);font-size:.86rem}
+.vb-facts dt{color:var(--v-faint);font-weight:600}
+.vb-facts dd{margin:0}
+.vb-link{color:var(--v-acc);font-weight:600;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--v-acc) 40%,transparent);text-underline-offset:3px;padding:0;background:none;border:0}
+.vb-h5{margin:16px 0 8px;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--v-faint)}
+.vb-mini{display:flex;flex-wrap:wrap;gap:6px}
+.vb-mini .vb-chip{cursor:pointer}
+.vb-train{display:flex;gap:6px;overflow-x:auto;padding:8px 2px 12px;scroll-snap-type:x proximity}
+.vb-car{flex:none;width:74px;height:58px;border-radius:10px;background:var(--v-card);border:1px solid var(--v-line);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;scroll-snap-align:center}
+.vb-car::before,.vb-car::after{content:"";position:absolute;bottom:-7px;width:12px;height:12px;border-radius:50%;background:#0b0b13;border:2px solid var(--v-line)}
+.vb-car::before{left:10px}.vb-car::after{right:10px}
+.vb-car b{font-size:1.05rem;font-weight:800}
+.vb-car span{font-size:.95rem;line-height:1}
+.vb-car[aria-pressed="true"]{border-color:var(--v-lamp);box-shadow:0 0 0 2px var(--v-lamp-soft),0 0 18px rgba(242,180,92,.25)}
+.vb-car.party{background:color-mix(in srgb,var(--v-pl) 22%,var(--v-card))}
+.vb-car.engine{background:linear-gradient(160deg,#5a2318,#2a1512);border-color:#7a3322}
+.vb-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.78rem;color:var(--v-mut);margin-bottom:6px}
+.vb-gates{font-size:.8rem;color:var(--v-lamp);display:flex;align-items:center;gap:6px;margin:2px 0 6px}
+.vb-cardet{background:var(--v-panel);border:1px solid var(--v-line);border-radius:16px;padding:14px 16px;margin-top:6px}
+.vb-cardet h3{margin:4px 0 6px;font-size:1.25rem;font-weight:800}
+.vb-cardet p{margin:6px 0;line-height:1.5;color:var(--v-ink);font-size:.93rem}
+.vb-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.vb-btn{padding:9px 14px;border-radius:10px;background:var(--v-card);border:1px solid var(--v-line);font-weight:600;font-size:.86rem}
+.vb-btn.pri{background:var(--v-acc);border-color:var(--v-acc);color:#fff}
+.vb-graph{background:radial-gradient(circle at 50% 45%,#1f1d36,var(--v-panel) 70%);border:1px solid var(--v-line);border-radius:16px;overflow:hidden}
+.vb-graph svg{display:block;width:100%;height:auto}
+.vb-graph .ed{stroke:#3d3b5e;stroke-width:1.5}
+.vb-graph .ed.hot{stroke:var(--v-lamp);stroke-width:2.5}
+.vb-graph .el{font-size:10px;font-weight:700;fill:var(--v-faint);paint-order:stroke;stroke:#16152a;stroke-width:4px}
+.vb-graph .el.hot{fill:var(--v-lamp)}
+.vb-graph .nd{cursor:pointer}
+.vb-graph .nd circle{stroke-width:2}
+.vb-graph .nd text{font-size:11px;font-weight:700;fill:var(--v-ink);text-anchor:middle}
+.vb-graph .nd.dim{opacity:.35}
+.vb-note{font-size:.8rem;color:var(--v-faint);margin:10px 2px 0;line-height:1.45}
+.vb-ov{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.vb-box{background:var(--v-panel);border:1px solid var(--v-line);border-radius:16px;padding:14px 16px}
+.vb-box h3{margin:0 0 6px;font-size:1rem;font-weight:800}
+.vb-box p{margin:6px 0;color:var(--v-mut);font-size:.9rem;line-height:1.5}
+.vb-meter{height:8px;border-radius:99px;background:var(--v-card);overflow:hidden;margin:10px 0 4px}
+.vb-meter i{display:block;height:100%;background:linear-gradient(90deg,var(--v-pl),var(--v-lamp),#e2553f)}
+.vb-list{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.vb-list li{display:flex;gap:10px;align-items:center;font-size:.88rem}
+.vb-list li b{min-width:22px;text-align:right;color:var(--v-faint);font-weight:700}
+.vb-empty{color:var(--v-mut);text-align:center;padding:30px 10px}
+@media (min-width:720px){.vb{padding:18px 18px 32px}.vb-hero{padding:26px 24px 20px}.vb-hero h2{font-size:2.1rem}}
 </style>
 
 </head>
@@ -677,6 +768,7 @@ body.in-combat{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   <div class="brand"><h1>Table Keeper</h1><div class="brand-r"><button class="livepill" id="livepill" data-act="livepill" hidden></button><div class="save" id="save"><i></i><span>Loading</span></div></div></div>
   <div class="switch" id="switch" data-mode="player" role="tablist" aria-label="Mode">
     <div class="thumb"></div>
+    <button data-m="beta" role="tab" id="tab-beta">Beta</button>
     <button data-m="dm" role="tab" id="tab-dm">Dungeon Master</button>
     <button data-m="player" role="tab" id="tab-player">Player</button>
     <button data-m="camps" role="tab" id="tab-camps">My campaigns</button>
@@ -853,10 +945,10 @@ function render(){
   livePill();
   const m=S.core.mode;
   document.getElementById("switch").dataset.mode=m;
-  ["dm","player","camps"].forEach(k=>document.getElementById("tab-"+k).setAttribute("aria-selected",m===k));
+  ["beta","dm","player","camps"].forEach(k=>document.getElementById("tab-"+k).setAttribute("aria-selected",m===k));
   const C=(m==="dm"&&dmUnlocked())?dmCamp().combat:(isClient()?CL.combat:null);
   document.body.classList.toggle("in-combat",!!(C&&C.active&&C.list.length)&&!(isClient()&&CL.puzzle.active));
-  main.innerHTML=m==="dm"?renderDM():m==="player"?renderPlayer():renderCamps();
+  main.innerHTML=m==="beta"?renderBeta():m==="dm"?renderDM():m==="player"?renderPlayer():renderCamps();
   renderTurnbar();
   if(m==="dm")afterRender();
 }
@@ -3902,7 +3994,155 @@ function dlClick(act,b){
 document.addEventListener("click",e=>{if(tip.classList.contains("sticky")&&!e.target.closest(".dl-tip,.dl-ev"))hideTip()},true);
 
 /* ---------- Events ---------- */
-const MODES=["dm","player","camps"];
+
+/* ---------- Beta: campaign wiki for Avernus Express (vvd-style test) ----------
+   Self-contained: own data, own click handler (data-bt), only the "party here" marker is saved. */
+const VB_KIND={ch:{n:"Characters",c:"var(--v-ch)"},pl:{n:"Places",c:"var(--v-pl)"},th:{n:"Things",c:"var(--v-th)"},fa:{n:"Factions",c:"var(--v-fa)"}};
+const VB_E=[
+ {id:"kranoc",k:"ch",i:"🧙",n:"Kranoc",s:"Sorcerer and mass killer. Wants the Astral Heart.",f:{Role:"Main villain",First:"Carriage 17",Last:"Carriage 1"},
+  b:"A sorcerer with a long trail of bodies behind him. Kranoc has seized the [[heart]] and means to hand it to [[azul]] so that demons can pour out of Avernus into every other realm.\nHe shows himself in [[c17]] holding the Heart, then leaves the [[horde]] to deal with the heroes. The final fight is in the steam room of [[c1]] as the train closes on the [[gates]]. He knows 8 powerful spells, 3 of them his own."},
+ {id:"azul",k:"ch",i:"👁️",n:"Azul",s:"A being too powerful to appear. Kranoc serves her.",f:{Role:"Power behind Kranoc",Seen:"Never"},
+  b:"Azul never sets foot on the train. She is the reason [[kranoc]] wants the [[heart]]: with it, the demons of Avernus could leave this plane for good."},
+ {id:"porter",k:"ch",i:"🎫",n:"The Porter",s:"Checks tickets in the Eternal Carriage, every single time.",f:{Found:"Carriage 19"},
+  b:"Stands in the [[c19]] and checks the heroes' tickets on every pass. He never tires of it."},
+ {id:"mother",k:"ch",i:"👩‍👧",n:"Mother and child",s:"Passengers in carriage 19. The child gives hints.",f:{Found:"Carriage 19"},
+  b:"One of the three things that can change in [[c19]]: sometimes the mother and child have swapped seats. The child notices more than the adults and will drop hints to heroes who are stuck."},
+ {id:"soldier",k:"ch",i:"🎖️",n:"The Soldier",s:"Medals on, or medals off?",f:{Found:"Carriage 19"},b:"A passenger in [[c19]]. Whether he is wearing his medals is one of the three changes."},
+ {id:"pirate",k:"ch",i:"🏴‍☠️",n:"The Pirate",s:"Watch the eyepatch.",f:{Found:"Carriage 19"},b:"A passenger in [[c19]]. Which eye wears the patch is one of the three changes."},
+ {id:"goblin",k:"ch",i:"🃏",n:"The Silent Goblin",s:"Hands out slips that sow distrust.",f:{Found:"Carriage 16"},
+  b:"Says nothing, hands each hero a paper slip: \"Someone here is not who they seem. I wouldn't tell the others.\" It changes nothing in the story. The only one not who he seems is the goblin himself. Found in [[c16]]."},
+ {id:"owlbear",k:"ch",i:"🦉",n:"Hellbound Owlbear",s:"Caged in cargo, with an arrow stuck in it.",f:{Found:"Carriage 15",Loot:"The arrow"},
+  b:"A furious owlbear warped by Avernus, chained in [[c15]]. Pull out the [[arrow]] and the heroes gain wings of flying for an hour."},
+ {id:"party",k:"ch",i:"🛡️",n:"The Heroes",s:"Denby, Leo, Nicera, Valyria and Gorok.",f:{Party:"3-5 heroes",Levels:"1-5"},
+  b:"Our table: Denby, Leo, Nicera, Valyria and Gorok. They opened a door in the [[nexus]], lost the [[heart]] to a gust of wind and leapt after it onto the [[train]] at [[c20]]."},
+ {id:"heart",k:"th",i:"💠",n:"Astral Heart",s:"Opens a portal to the Nexus for a few minutes.",f:{Type:"Artefact",Now:"Held by Kranoc"},
+  b:"An oversized, glowing artefact. Activated, it opens a portal to the [[nexus]] for a few minutes, which makes it a key to every world. [[kranoc]] wants it for [[azul]]. The heroes must take it back and get off the [[train]] before it reaches the [[gates]]."},
+ {id:"dagger",k:"th",i:"🗡️",n:"Hell Spawn Dagger",s:"Screams. Hurts the holder too.",f:{Damage:"4d10 to target",Cost:"1d6 to holder",Found:"Carriage 18"},
+  b:"Found on the dead man in [[c18]]. The blade screams as it strikes, and bites the hand that holds it."},
+ {id:"arrow",k:"th",i:"🏹",n:"The Owlbear's Arrow",s:"Wings of flying for one hour.",f:{From:"Hellbound Owlbear",Lasts:"1 hour"},b:"Pulled from the [[owlbear]]. Grants wings of flying for one hour, then fades."},
+ {id:"key",k:"th",i:"🗝️",n:"Conductor's Key",s:"Opens the way to the engine.",f:{Holder:"A ghast in carriage 2"},b:"One of the ghasts in [[c2]] carries it. Without it, there is no getting into [[c1]]."},
+ {id:"clips",k:"th",i:"📰",n:"Mrs Gable's Clippings",s:"Only one of them tells the truth.",f:{Found:"Carriage 20"},b:"The first puzzle, in [[c20]]. Every clipping is readable but only one is correct."},
+ {id:"exposure",k:"th",i:"🌫️",n:"Soul-Train Exposure",s:"What happens when you stay outside too long.",f:{Save:"Con",Ladder:"2 to 10"},
+  b:"Every stretch outside the [[train]] means a Con save. Fail and exposure climbs: whispers at 2, fear disadvantage at 3, holy items die at 4, max HP drops at 5, speed falls at 6, a spectral pull at 7, attack disadvantage at 8, no proficiency at 9. At 10 the soul belongs to Avernus. Climbing over a carriage costs 2 rolls."},
+ {id:"nexus",k:"pl",i:"🚪",n:"The Nexus",s:"A white-tiled place between worlds.",f:{Type:"Realm",Doors:"Many"},
+  b:"A clean, clinical corridor of white tiles, lined with white doors. Each door carries a single-line symbol of the plane behind it. The door to this adventure bears a locomotive wheel. The [[heart]] always brings travellers back here."},
+ {id:"train",k:"pl",i:"🚂",n:"The Avernus Express",s:"20 carriages bound for the Gates of Avernus.",f:{Carriages:"20",Size:"80 ft x 30 ft",Heading:"Gates of Avernus"},
+  b:"A hellish train hurtling towards the [[gates]]. Carriage 20 is at the back, carriage 1 at the front. Most have 3 rows of seats, 2 long aisles, a hatch at each end of the roof, and a narrow outside walkway with ladders. Behind the heroes, the [[horde]] searches carriage by carriage."},
+ {id:"gates",k:"pl",i:"🔥",n:"Gates of Avernus",s:"The end of the line.",f:{Type:"Destination"},b:"Where the [[train]] is going. If it arrives with the [[heart]] still aboard, [[kranoc]] wins."},
+ {id:"horde",k:"fa",i:"😈",n:"The Imp Horde",s:"Searching carriage by carriage for intruders.",f:{Members:"Imps",Clock:"d20 each carriage"},
+  b:"Plain imps loyal to [[kranoc]]. At every carriage the DM rolls a d20, and if it matches the carriage number the horde catches up. In [[c17]], 8 to 10 of them appear at once."},
+ {id:"devils",k:"fa",i:"👹",n:"Devils of Avernus",s:"Bearded devils, hell hounds and worse.",f:{Seen:"Carriages 3-9"},b:"The train's guards: hell hounds in [[c8]], bearded devils in [[c7]] and [[c6]], ghasts by the furnace in [[c2]]."},
+ {id:"sahuagin",k:"fa",i:"🔱",n:"Sahuagin Warriors",s:"At home in the flooded carriage.",f:{Found:"Carriage 11"},b:"They hold the flooded [[c11]], where the door is jammed and the only way on is over the roof."}
+];
+const VB_CARS=[
+ [20,"Clippings","🧩","Puzzle","Mrs Gable's newspaper clippings. The heroes land here (Dex save or fall).",["clips","party"]],
+ [19,"Eternal Carriage","🧩","Puzzle","The same carriage over and over. Spot the change (seats, medals, eyepatch) and show the Porter your ticket.",["porter","mother","soldier","pirate"]],
+ [18,"Murder Mystery","🔍","Story","Six compartments and a dead man. The killer's dented frying pan gives them away, and they hold the key.",["dagger"]],
+ [17,"Kranoc Appears","⚔️","Fight","Kranoc shows himself with the Astral Heart, then leaves 8-10 imps behind.",["kranoc","heart","horde"]],
+ [16,"Roulette","🎲","Story","Gamblers stripped to nothing, heroes betting anything but coin, and a silent goblin.",["goblin"]],
+ [15,"Cargo","⚔️","Fight","A hellbound owlbear with an arrow in it.",["owlbear","arrow"]],
+ [14,"Earth","🧩","Puzzle","A floor of vine tiles. Turn and rotate them into the one true path. Watch for blood roots.",[]],
+ [13,"Wind","🌪️","Hazard","A carriage of howling wind.",[]],
+ [12,"Fire","🧩","Puzzle","A lava floor laid out like minesweeper.",[]],
+ [11,"Water","⚔️","Fight","Flooded. Door jammed, roof only. Sahuagin warriors wait.",["sahuagin","exposure"]],
+ [10,"Weeping Walls","🧩","Puzzle","Slime that mixes like paint, and a purple riddle on the door.",[]],
+ [9,"Mirrors","⚔️","Fight","Whatever the heroes picture appears in the mirrors. Five imps too.",["horde"]],
+ [8,"Flat Bed","⚔️","Fight","Open cargo and two hell hounds.",["devils"]],
+ [7,"Guard Post","⚔️","Fight","One or two bearded devils and four imps.",["devils"]],
+ [6,"Decoupling","⚔️","Fight","Two bearded devils, two imps, then the carriage starts to drift away.",["devils"]],
+ [5,"Riddle Door","🧩","Puzzle","A door that only opens to the right answer.",[]],
+ [4,"Knock First","🚪","Hazard","Knock, or meet the demon fist.",[]],
+ [3,"Wreckage","⚔️","Fight","A torn-open carriage. Two to four imps, maybe a hell hound.",["horde"]],
+ [2,"Furnace","⚔️","Fight","Three ghasts try to shove the heroes into the fire. One has the conductor's key.",["key","devils"]],
+ [1,"Steam Room","👑","Boss","The final fight with Kranoc as the Gates draw near.",["kranoc","heart","gates"]]
+];
+VB_CARS.forEach(c=>VB_E.push({id:"c"+c[0],k:"pl",i:c[2],n:"Carriage "+c[0]+": "+c[1],s:c[4],f:{Type:c[3]},b:c[4],car:c[0],hide:true}));
+const VB_EDGES=[["kranoc","heart","stole"],["kranoc","azul","serves"],["kranoc","horde","commands"],["party","heart","hunting"],["heart","nexus","opens"],
+ ["party","nexus","came from"],["train","gates","bound for"],["party","train","aboard"],["horde","train","searches"],["devils","train","guard"],["kranoc","train","rides"],["owlbear","arrow","carries"],["party","exposure","risks"]];
+const vbMap=Object.fromEntries(VB_E.map(e=>[e.id,e]));
+const VB={view:"overview",open:null,kind:"all",q:"",car:20,focus:null};
+function vbHere(){const v=lsGet("tk_beta_here");return typeof v==="number"?v:14}
+function vbText(t){return esc(t).replace(/(\b[Tt]he )?\[\[(\w+)\]\]/g,(m,the,id)=>{const e=vbMap[id];if(!e)return m;let n=e.n.replace(/^Carriage (\d+):.*/,"carriage $1");if(the&&/^The /.test(n))n=n.slice(4);return (the||"")+`<button class="vb-link" data-bt="open" data-v="${id}">${esc(n)}</button>`}).split("\n").map(p=>`<p>${p}</p>`).join("")}
+function vbCard(e){const K=VB_KIND[e.k];return `<button class="vb-card" style="--c:${K.c}" data-bt="open" data-v="${e.id}"><span class="vb-av">${e.i}</span><span class="vb-kind">${K.n.replace(/s$/,"")}</span><h4>${esc(e.n)}</h4><small>${esc(e.s)}</small></button>`}
+function vbEntry(e){
+  const K=VB_KIND[e.k];
+  const back=VB_E.filter(x=>x.id!==e.id&&x.b.includes("[["+e.id+"]]"));
+  const rel=VB_EDGES.filter(x=>x[0]===e.id||x[1]===e.id).map(x=>vbMap[x[0]===e.id?x[1]:x[0]]);
+  const chips=a=>a.length?`<div class="vb-mini">${a.map(x=>`<button class="vb-chip" style="--c:${VB_KIND[x.k].c}" data-bt="open" data-v="${x.id}"><i></i>${esc(x.n)}</button>`).join("")}</div>`:"";
+  return `<button class="vb-back" data-bt="close">← Back</button><article class="vb-entry" style="--c:${K.c}"><div class="vb-entry-top"><span class="vb-av">${e.i}</span><div><span class="vb-kind">${K.n.replace(/s$/,"")}</span><h3>${esc(e.n)}</h3></div></div>
+   <div class="vb-body">${vbText(e.b)}<dl class="vb-facts">${Object.entries(e.f).map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>
+   ${e.car?`<button class="vb-btn" data-bt="tocar" data-v="${e.car}">Show on the train map</button>`:""}
+   ${rel.length?`<div class="vb-h5">Connections</div>${chips(rel)}`:""}${back.length?`<div class="vb-h5">Mentioned in</div>${chips(back)}`:""}</div></article>`;
+}
+function vbWiki(){
+  if(VB.open&&vbMap[VB.open])return vbEntry(vbMap[VB.open]);
+  const q=VB.q.trim().toLowerCase();
+  const list=VB_E.filter(e=>(VB.kind==="all"?!e.hide:e.k===VB.kind&&(!e.hide||VB.kind==="pl"))&&(!q||(e.n+" "+e.s+" "+e.b).toLowerCase().includes(q)));
+  const chip=(k,n,c)=>`<button class="vb-chip" style="--c:${c}" aria-pressed="${VB.kind===k}" data-bt="kind" data-v="${k}"><i></i>${n}</button>`;
+  return `<input class="vb-search" type="search" id="vbq" placeholder="Search the world…" value="${esc(VB.q)}" aria-label="Search entries">
+   <div class="vb-chips">${chip("all","All","var(--v-acc)")}${Object.entries(VB_KIND).map(([k,K])=>chip(k,K.n,K.c)).join("")}</div>
+   ${list.length?`<div class="vb-grid">${list.map(vbCard).join("")}</div>`:`<div class="vb-empty">Nothing matches “${esc(VB.q)}”.</div>`}`;
+}
+function vbMapView(){
+  const here=vbHere(),c=VB_CARS.find(x=>x[0]===VB.car)||VB_CARS[0];
+  const cars=VB_CARS.slice().reverse().map(x=>`<button class="vb-car${x[0]===1?" engine":""}${x[0]===here?" party":""}" aria-pressed="${x[0]===VB.car}" data-bt="car" data-v="${x[0]}" aria-label="Carriage ${x[0]}, ${esc(x[1])}"><span>${x[0]===here?"🛡️":x[2]}</span><b>${x[0]}</b></button>`).join("");
+  return `<div class="vb-legend"><span>🧩 Puzzle</span><span>⚔️ Fight</span><span>🔍 Story</span><span>🛡️ Party is here</span></div>
+   <div class="vb-gates">🔥 Gates of Avernus this way ←</div><div class="vb-train" id="vbtrain">${cars}</div>
+   <div class="vb-cardet"><span class="vb-tag">${c[2]} ${esc(c[3])}</span><h3>Carriage ${c[0]}: ${esc(c[1])}</h3><p>${esc(c[4])}</p>
+   ${c[5].length?`<div class="vb-h5">In this carriage</div><div class="vb-mini">${c[5].map(id=>{const e=vbMap[id];return `<button class="vb-chip" style="--c:${VB_KIND[e.k].c}" data-bt="open" data-v="${id}"><i></i>${esc(e.n)}</button>`}).join("")}</div>`:""}
+   <div class="vb-row">${c[0]!==here?`<button class="vb-btn pri" data-bt="here" data-v="${c[0]}">🛡️ Party is here</button>`:`<span class="vb-note" style="margin:0">The party is in this carriage.</span>`}<button class="vb-btn" data-bt="open" data-v="c${c[0]}">Open wiki page</button></div></div>`;
+}
+function vbGraph(){
+  const ids=[...new Set(VB_EDGES.flat().filter(x=>vbMap[x]))];
+  const W=360,H=370,pos={heart:[180,150],kranoc:[180,30],azul:[315,45],horde:[320,150],party:[55,150],nexus:[55,40],exposure:[45,258],
+    train:[180,262],gates:[305,335],devils:[320,238],owlbear:[70,340],arrow:[185,345]};
+  const f=VB.focus,near=f?new Set([f,...VB_EDGES.filter(e=>e[0]===f||e[1]===f).flatMap(e=>[e[0],e[1]])]):null;
+  const ed=VB_EDGES.map(([a,b,l])=>{const hot=f&&(a===f||b===f),[x1,y1]=pos[a],[x2,y2]=pos[b];
+    return `<line class="ed${hot?" hot":""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>${hot?`<text class="el hot" x="${(x1+x2)/2}" y="${(y1+y2)/2-3}" text-anchor="middle">${l}</text>`:""}`}).join("");
+  const nd=ids.map(id=>{const e=vbMap[id],[x,y]=pos[id],c=VB_KIND[e.k].c,r=id==="heart"?26:19;
+    return `<g class="nd${near&&!near.has(id)?" dim":""}" data-bt="focus" data-v="${id}" tabindex="0" role="button" aria-label="${esc(e.n)}"><circle cx="${x}" cy="${y}" r="${r}" fill="#1c1b30" stroke="${c}"/><text x="${x}" y="${y+5}" style="font-size:${r>20?18:15}px">${e.i}</text><text x="${x}" y="${y+r+13}">${esc(e.n.replace(/^The /,""))}</text></g>`}).join("");
+  const fe=f&&vbMap[f];
+  return `<div class="vb-graph"><svg viewBox="-20 -10 ${W+40} ${H+30}" role="img" aria-label="Relationship map">${ed}${nd}</svg></div>
+   ${fe?`<div class="vb-cardet"><span class="vb-tag">${fe.i} ${VB_KIND[fe.k].n.replace(/s$/,"")}</span><h3>${esc(fe.n)}</h3><p>${esc(fe.s)}</p><div class="vb-row"><button class="vb-btn pri" data-bt="open" data-v="${fe.id}">Open wiki page</button><button class="vb-btn" data-bt="focus" data-v="">Clear</button></div></div>`
+   :`<p class="vb-note">Tap anyone or anything to light up their links.</p>`}`;
+}
+function vbOverview(){
+  const here=vbHere(),done=20-here,pct=Math.round(done/19*100),cur=VB_CARS.find(x=>x[0]===here);
+  const next=VB_CARS.filter(x=>x[0]<here).slice(0,3);
+  return `<div class="vb-ov">
+   <div class="vb-box"><h3>🚂 Journey so far</h3><p>The party is in <button class="vb-link" data-bt="car" data-v="${here}">carriage ${here}: ${esc(cur[1])}</button>. ${here===1?"This is the end of the line.":(here-1)+" carriages stand between them and Kranoc."}</p>
+    <div class="vb-meter"><i style="width:${Math.max(4,pct)}%"></i></div><p style="font-size:.78rem;margin:0">Carriage 20 → Gates of Avernus</p></div>
+   <div class="vb-box"><h3>⏭️ Coming up</h3><ul class="vb-list">${next.map(x=>`<li><b>${x[0]}</b><span>${x[2]}</span><button class="vb-link" data-bt="car" data-v="${x[0]}">${esc(x[1])}</button></li>`).join("")||"<li>Nothing left. Finish it.</li>"}</ul></div>
+   <div class="vb-box"><h3>🎯 The goal</h3><p>Take back the <button class="vb-link" data-bt="open" data-v="heart">Astral Heart</button> from <button class="vb-link" data-bt="open" data-v="kranoc">Kranoc</button> and escape before the train reaches the <button class="vb-link" data-bt="open" data-v="gates">Gates of Avernus</button>.</p></div>
+   <div class="vb-box"><h3>✨ Featured</h3><div class="vb-grid" style="grid-template-columns:1fr 1fr">${["heart","kranoc"].map(id=>vbCard(vbMap[id])).join("")}</div></div>
+  </div><p class="vb-note">Beta test: an interlinked wiki, train map and relationship map for Avernus Express. Only the “party is here” marker is saved, on this device.</p>`;
+}
+function renderBeta(){
+  const nE=VB_E.filter(e=>!e.hide).length;
+  const nav=[["overview","Overview"],["wiki","Wiki"],["map","Train map"],["graph","Connections"]].map(([k,n])=>`<button aria-pressed="${VB.view===k}" data-bt="view" data-v="${k}">${n}</button>`).join("");
+  const body=VB.view==="wiki"?vbWiki():VB.view==="map"?vbMapView():VB.view==="graph"?vbGraph():vbOverview();
+  return `<div class="vb"><section class="vb-hero"><span class="vb-tag">🚂 Campaign · Beta</span><h2>Avernus Express</h2><p>A runaway train through the first layer of Hell. Twenty carriages, one stolen Astral Heart, and no way off before the Gates.</p>
+   <div class="vb-stats"><div class="vb-stat"><b>${nE}</b><span>Entries</span></div><div class="vb-stat"><b>20</b><span>Carriages</span></div><div class="vb-stat"><b>${VB_EDGES.length}</b><span>Links</span></div><div class="vb-stat"><b>${vbHere()}</b><span>Party at</span></div></div></section>
+   <nav class="vb-nav" aria-label="Beta sections">${nav}</nav>${body}</div>`;
+}
+function vbGo(){render();if(VB.view==="map"){const t=document.getElementById("vbtrain"),b=t&&t.querySelector('[aria-pressed="true"]');if(b)t.scrollLeft=b.offsetLeft-t.clientWidth/2+b.clientWidth/2}}
+main.addEventListener("click",e=>{
+  const b=e.target.closest("[data-bt]");if(!b||S.core.mode!=="beta")return;
+  const a=b.dataset.bt,v=b.dataset.v;
+  if(a==="view"){VB.view=v;VB.open=null}
+  else if(a==="open"){VB.view="wiki";VB.open=v}
+  else if(a==="close")VB.open=null;
+  else if(a==="kind")VB.kind=v;
+  else if(a==="car"){VB.view="map";VB.car=+v}
+  else if(a==="tocar"){VB.view="map";VB.car=+v;VB.open=null}
+  else if(a==="here"){lsSet("tk_beta_here",+v)}
+  else if(a==="focus")VB.focus=v&&VB.focus!==v?v:null;
+  vbGo();if(a!=="here"&&a!=="focus"&&a!=="car")window.scrollTo(0,0);
+});
+main.addEventListener("keydown",e=>{const g=e.target.closest&&e.target.closest("g[data-bt]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();g.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+main.addEventListener("input",e=>{if(e.target.id!=="vbq")return;VB.q=e.target.value;const pos=e.target.selectionStart;render();const q=document.getElementById("vbq");if(q){q.focus();q.setSelectionRange(pos,pos)}});
+
+const MODES=["beta","dm","player","camps"];
 function setMode(m){
   if(m===S.core.mode)return;
   S.core.mode=m;commit("core");
@@ -3915,7 +4155,7 @@ document.getElementById("switch").addEventListener("click",e=>{const b=e.target.
 (function(){let x0=null;const sw=document.getElementById("switch");
   sw.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
   sw.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;
-    if(Math.abs(dx)>30){const i=MODES.indexOf(S.core.mode);setMode(MODES[clamp(i+(dx>0?1:-1),0,2)])}});
+    if(Math.abs(dx)>30){const i=MODES.indexOf(S.core.mode);setMode(MODES[clamp(i+(dx>0?1:-1),0,MODES.length-1)])}});
 })();
 
 document.addEventListener("click",e=>{
