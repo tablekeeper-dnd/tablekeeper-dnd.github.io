@@ -868,7 +868,7 @@ function partySummary(ps,dm){
 function dmUnlocked(){const m=activeMeta();return !!(m&&KEYS[m.id])}
 function renderDM(){
   if(!S.core.camps.length)return `<div class="empty"><h2>Run a campaign</h2><p>Create a campaign to get a table code for your players. A DM password keeps the DM screen yours, and lets you open the campaign on another device.</p>
-    <div class="join-add" style="justify-content:center"><button class="btn gold" data-act="newCamp">+ Create campaign</button>${LIVE_OK?`<button class="btn" data-act="openCamp">Open with code &amp; password</button>`:""}</div></div>`;
+    <div class="join-add" style="justify-content:center"><button class="btn gold" data-act="newCamp">+ Create campaign</button><button class="btn" data-act="campRestore">⬆ Restore backup</button>${LIVE_OK?`<button class="btn" data-act="openCamp">Open with code &amp; password</button>`:""}</div></div>`;
   if(!S.core.dmOpen||!S.core.camps.some(c=>c.id===S.core.dmOpen))return renderCampHome();
   if(S.core.active!==S.core.dmOpen)S.core.active=S.core.dmOpen;
   const meta=activeMeta();
@@ -1765,6 +1765,7 @@ function campSheet(){
     <div class="f"><label for="c-pw">New DM password</label><input type="password" id="c-pw" autocomplete="new-password" placeholder="Leave blank to keep the current one"></div>
     <p class="hint" id="cfMsg" style="margin:0" hidden></p>
     <div class="foot"><button type="button" class="btn" data-x="lock">Lock DM screen</button><button class="btn gold">Save</button></div>
+    <div class="foot" style="border-top:1px dashed var(--line);padding-top:12px"><span class="hint">Save a backup file of this campaign: players, monsters, combat, puzzles and DM Live notes. Restore it later from the campaign list.</span><button type="button" class="btn" data-x="bak">⬇ Save backup</button></div>
     <div class="foot" style="border-top:1px dashed var(--line);padding-top:12px"><span class="hint">Deleting removes it from this device and ends the table for players.</span><button type="button" class="btn danger" data-x="del">Delete campaign</button></div></form>`,b=>{
     b.querySelector("#cf").onsubmit=async e=>{e.preventDefault();
       c.name=b.querySelector("#c-name").value.trim()||c.name;
@@ -1772,6 +1773,7 @@ function campSheet(){
       if(pw){if(pw.length<4){const m=b.querySelector("#cfMsg");m.hidden=false;m.textContent="Use at least 4 characters.";m.style.color="var(--warn)";return}await setPassword(c,pw)}
       commit("core");commit(campKey());closeSheet()};
     b.querySelector('[data-x="lock"]').onclick=()=>{lockCamp(c.id);closeSheet()};
+    b.querySelector('[data-x="bak"]').onclick=()=>{campBackup();toastMsg("Backup saved to your downloads.")};
     const x=b.querySelector('[data-x="del"]');
     x.onclick=()=>{if(x.dataset.armed!=="1"){x.dataset.armed="1";x.textContent="Tap again: deletes all its players";return}
       if(H.campId===c.id){const T=TOPIC(c.code);pubOn(H.clients,T+"/state",null,true);pubOn(H.clients,T+"/dm",null,true);stopHost()}
@@ -1780,6 +1782,29 @@ function campSheet(){
       if(online)col.doc("camp_"+c.id).delete().catch(()=>{});
       S.core.active=S.core.camps.length?S.core.camps[0].id:null;commit("core");closeSheet();};
   });
+}
+/* Backups: one file holds a whole campaign. Restoring adds it as a new campaign with a new player code and the same DM password. */
+function campBackup(){
+  const m=activeMeta();if(!m)return;
+  const data={tkBackup:1,saved:new Date().toISOString(),meta:Object.assign({},m),camp:S.camps[m.id]||{players:[]},live:lsGet("tk.live."+m.id)};
+  delete data.meta.code;
+  download(`${m.name} Backup ${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(data,null,1),"application/json");
+}
+function campRestore(){
+  const i=document.createElement("input");i.type="file";i.accept=".json,application/json";
+  i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;
+    try{
+      const d=JSON.parse(await f.text());
+      if(!d||d.tkBackup!==1||!d.meta||!d.meta.name||!d.camp||!Array.isArray(d.camp.players))throw 0;
+      const id=uid(),meta=Object.assign({},d.meta,{id,code:newCode()});
+      if(S.core.camps.some(c=>c.name===meta.name))meta.name+=" (restored)";
+      S.core.camps.push(meta);S.camps[id]=d.camp;if(!d.camp.combat)d.camp.combat=blankCombat();
+      if(d.live)lsSet("tk.live."+id,d.live);
+      S.core.active=id;commit("camp_"+id);commit("core");render();
+      toastMsg(`Restored “${meta.name}”. Open it with its old DM password. It has a new player code.`);
+    }catch(e){toastMsg("That file isn't a Table Keeper campaign backup.")}
+  };
+  i.click();
 }
 function newCampSheet(){
   openSheet(`<h2>New campaign</h2><form class="stack" id="nf">
@@ -3066,7 +3091,7 @@ const dlSave=()=>commit(campKey());
 
 /* ---- Campaign blocks (Dungeon Master home) ---- */
 function renderCampHome(){
-  let h=`<div class="dl-home-h"><h2>Your campaigns</h2><div class="dl-home-acts"><button class="btn gold" data-act="newCamp">+ New campaign</button>${LIVE_OK?`<button class="btn" data-act="openCamp">Open with code &amp; password</button>`:""}</div></div><div class="dl-blocks">`;
+  let h=`<div class="dl-home-h"><h2>Your campaigns</h2><div class="dl-home-acts"><button class="btn gold" data-act="newCamp">+ New campaign</button><button class="btn" data-act="campRestore">⬆ Restore backup</button>${LIVE_OK?`<button class="btn" data-act="openCamp">Open with code &amp; password</button>`:""}</div></div><div class="dl-blocks">`;
   for(const m of S.core.camps){
     const c=S.camps[m.id]||{players:[]},ps=c.players||[],L=c.live||{},j=(L.journey||[]).slice().sort((a,b)=>b.session-a.session)[0];
     const hp=ps.reduce((a,p)=>a+p.hp,0),mx=ps.reduce((a,p)=>a+p.max,0),down=ps.filter(p=>p.hp<=0).length;
@@ -3936,6 +3961,7 @@ document.addEventListener("click",e=>{
     case "backChars":S.core.view=null;commit("core");render();break;
     case "shareChar":shareSheet(p);break;
     case "campEdit":campSheet();break;
+    case "campRestore":campRestore();break;
     case "newCamp":newCampSheet();break;
     case "openCamp":openCampSheet();break;
     case "codeInfo":codeSheet();break;
